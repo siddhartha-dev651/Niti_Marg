@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#006b50">
+  <meta name="description" content="Explore Indian government schemes and exams, check application requirements, and prepare your documents in your browser. English, हिंदी and Hinglish.">
+  <title>YojanaSetu | Schemes, exams &amp; form readiness</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23016d51'/%3E%3Ccircle cx='24' cy='15' r='6' fill='%23ffa332'/%3E%3Cpath d='M4 36Q24 7 44 36M5 39h38' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a id="skip" href="#content" class="skip">Skip to content</a>
+  <header>
+    <div class="wrap mast">
+      <a href="#schemes" class="brand" aria-label="YojanaSetu">
+        <svg viewBox="0 0 60 48" aria-hidden="true" fill="none">
+          <path d="M20 19a10 10 0 0 1 20 0" fill="#ff9935"/>
+          <path d="M30 3V1M19 7l-2-2m26 0-2 2M14 15l-3-1m35 1 3-1" stroke="#ff9935" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M3 31Q30 7 57 31M11 26v9m8-13v10m22-10v10m8-6v9" stroke="#0e3151" stroke-width="4.3" stroke-linecap="round"/>
+          <path d="M2 40c20-16 36 10 56-4-15 22-35 0-56 4Z" fill="#00845f"/>
+          <path d="M18 43c9-4 16 5 25 2-9 7-17-1-25-2Z" fill="#0e3151"/>
+        </svg>
+        <span>Yojana<b>Setu</b></span>
+      </a>
+      <div class="languages" role="group" aria-label="Language / भाषा">
+        <span data-icon="globe"></span>
+        <button data-lang="en" lang="en">English</button>
+        <button data-lang="hi" lang="hi">हिंदी</button>
+        <button data-lang="hinglish" lang="hi-Latn">Hinglish</button>
+      </div>
+      <button class="savedBtn" id="savedBtn"><span data-icon="bookmark"></span><span id="savedText">Saved</span><span id="count">0</span></button>
+    </div>
+    <div class="navline"><nav id="nav" class="wrap" aria-label="Services"></nav><button id="menu" aria-expanded="false" aria-controls="nav" data-icon="menu"></button></div>
+  </header>
+  <main id="content" tabindex="-1">
+    <section class="hero" id="hero" aria-labelledby="headline">
+      <div class="scene" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="heroText">
+          <div class="kicker"><span class="flag" aria-hidden="true"></span><span id="eyebrow">India’s citizen services portal</span></div>
+          <h1 id="headline">Find schemes.<br><em>Get form-ready.</em></h1>
+          <p id="lead"></p>
+          <form class="search" id="global" role="search">
+            <span data-icon="search"></span>
+            <input type="search" id="query" name="query" required maxlength="160" autocomplete="off" aria-label="Search schemes, exams or forms">
+            <button class="primary" type="submit" id="searchBtn">Search</button>
+          </form>
+          <div class="popular" id="popular"></div>
+        </div>
+      </div>
+    </section>
+    <div class="wrap pane" id="pane"></div>
+    <noscript>Please enable JavaScript for YojanaSetu. कृपया जावास्क्रिप्ट चालू करें।</noscript>
+  </main>
+  <footer>
+    <div class="wrap foot">
+      <strong>YojanaSetu</strong><span id="disclaimer"></span>
+      <a href="#brochure" id="infoLink">Citizen guide</a>
+    </div>
+  </footer>
+  <button type="button" id="launcher" aria-expanded="false" aria-controls="chat">
+    <span data-icon="bot"></span><span id="saathi">Form Saathi</span>
+  </button>
+  <aside id="chat" aria-labelledby="chatTitle" hidden>
+    <div class="chatHead"><span data-icon="bot"></span><h2 id="chatTitle">Form Saathi</h2><button id="clearChat" data-icon="trash"></button><button id="closeChat" data-icon="close"></button></div>
+    <div class="conversation" role="log" aria-live="polite" id="messages"></div>
+    <div class="chatWarn" id="chatWarn"></div>
+    <div id="attachment" hidden><img id="thumb" alt=""><span id="attachmentInfo"></span><button id="removeImage" data-icon="close"></button></div>
+    <form id="chatForm">
+      <button type="button" id="attach" data-icon="image"></button>
+      <input type="file" id="shot" accept="image/png,image/jpeg,image/webp" hidden>
+      <textarea id="message" rows="1" maxlength="600" required></textarea>
+      <button class="primary" id="send" data-icon="send"></button>
+    </form>
+  </aside>
+  <dialog id="dialog" aria-labelledby="modalTitle">
+    <div class="modalHead"><h2 id="modalTitle"></h2><button data-icon="close" id="closeDialog"></button></div>
+    <div id="modal"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

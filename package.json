@@ -1,0 +1,11 @@
+{
+  "name": "yojanasetu",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node --check app.js && node --check netlify/functions/ask-ai.js",
+    "build": "npm run check && node -e \"const fs = require('node:fs'); fs.mkdirSync('dist', {recursive:true}); for(const f of ['index.html','app.js','style.css']) fs.copyFileSync(f,'dist/'+f)\""
+  }
+}
