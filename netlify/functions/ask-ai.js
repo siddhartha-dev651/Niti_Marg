@@ -1,5 +1,5 @@
 // Netlify Functions v2. Only this function has access to the Gemini key.
-const MODEL = "gemini-3.5-flash-lite";
+const MODEL = "gemini-2.5-flash";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent";
 export const config = { path: '/api/ask-ai', rateLimit: { windowLimit: 12, windowSize: 60, aggregateBy: ["ip", "domain"] } };
 const langs = { en: "English", hi: "Hindi in Devanagari", hinglish: "natural Hindi mixed with English, Latin alphabet only" };
