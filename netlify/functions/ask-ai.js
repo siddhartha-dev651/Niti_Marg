@@ -105,7 +105,7 @@ async function format(candidate,mode,lang){
     if(!text) return fail(502,"incomplete");
     const claims=[text,...(Array.isArray(value.steps)?value.steps:[])];
     if(value.needsSource!==false || claims.some(v=>/₹|\d{4}|\bINR\b|\bRs\b|fees?|deadline|शुल्क|अंतिम तिथि|last date|रुपये/i.test(v))){
-      if(!sources.length) return fail(422,"unverified");
+      if(!sources.length){result.answer=text+' ('+fallback+')';result.steps=claims.slice(1,8).map(t=>clean(t)).filter(Boolean);result.unverified=true;return api(200,result);}
       result.answer=field(text,null,true);
       result.steps=Array.from(new Set(claims.slice(1,8).map(v=>field(v,null,true))));
     } else {
@@ -114,7 +114,7 @@ async function format(candidate,mode,lang){
     }
   }else if(mode==="checklist"){
     const ref=findRef(value);
-    if(!ref || !spans.some(s=>s.cites.some(c=>c.host===ref.host))) return fail(422,"unverified");
+    if(!ref || !spans.some(s=>s.cites.some(c=>c.host===ref.host))){const safe=(a,m)=>Array.isArray(a)?Array.from(new Set(a.slice(0,m).map(v=>clean(v)).filter(Boolean))):[];const nm=clean(value.name,160);result.checklist={name:nm?nm+' - '+fallback:fallback,ref:null,eligibility:safe(value.eligibility,6),documents:safe(value.documents,14),files:safe(value.files,8),fee:fallback,deadline:fallback,rejections:safe(value.rejections,3)};result.unverified=true;return api(200,result);}
     result.checklist={name:clean(value.name,160),ref,eligibility:lines(value.eligibility,6,ref),
       documents:lines(value.documents,14,ref),files:lines(value.files,8,ref),
       fee:field(value.fee,ref,true),deadline:field(value.deadline,ref,true),rejections:lines(value.rejections,3,ref)};
