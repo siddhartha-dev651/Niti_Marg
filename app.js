@@ -549,7 +549,7 @@ function result(j){
     const c=j.checklist;
     const section=(title,items,checks=false)=>`<section class="checkGroup"><h3>${title}</h3>${items.length?items.map((s,i)=>checks?`<label><input type="checkbox">${esc(s)}</label>`:`<p>${i+1}. ${esc(s)}</p>`).join(""):unknown()}</section>`;
     html+=`<h3>${esc(c.name)}</h3>`+section(t("Eligibility summary","पात्रता","Eligibility"),c.eligibility)+section(t("Required documents","ज़रूरी दस्तावेज़","Zaroori documents"),c.documents,true)+section(t("File size & format rules","फ़ाइल का आकार और प्रारूप","File size aur format"),c.files,true)+
-      `<dl>${detail(t("Application fee","आवेदन शुल्क","Fees"),c.fee)}${detail(t("Last date","अंतिम तिथि","Last date"),c.deadline)}</dl>`+section(t("Top 3 rejection risks","अस्वीकृति के 3 प्रमुख कारण","Reject hone ke 3 reasons"),c.rejections)+link(c.ref.url,official()+" · "+c.ref.host);
+      `<dl>${detail(t("Application fee","आवेदन शुल्क","Fees"),c.fee)}${detail(t("Last date","अंतिम तिथि","Last date"),c.deadline)}</dl>`+section(t("Top 3 rejection risks","अस्वीकृति के 3 प्रमुख कारण","Reject hone ke 3 reasons"),c.rejections)+(c.ref&&c.ref.url?link(c.ref.url,official()+" · "+c.ref.host):"");
   }else{
     const statuses={active:t("Active","सक्रिय","Open"),upcoming:t("Upcoming","आगामी","Aane wali"),unknown:unknown()};
     html+=`<div class="cards">${j.items.map(row=>`<article class="box liveResult"><small>${esc(row.region||statuses[row.status])}</small><h3>${esc(row.name)}</h3>
