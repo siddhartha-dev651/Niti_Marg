@@ -49,23 +49,7 @@ function imagePart(image) {
     || (image.mimeType==="image/webp" && b.toString("ascii",0,4)==="RIFF" && b.toString("ascii",8,12)==="WEBP");
   return b.length>20 && b.length<=2*1024*1024 && valid ? {inlineData:{mimeType:image.mimeType,data:image.data}} : null;
 }
-async function generate(key,body){
-  const end=AbortSignal.timeout(24000);
-  for(let i=0;i<3;i++){
-    const r=await fetch(ENDPOINT,{method:"POST",signal:end,redirect:"error",
-      headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
-    if(r.ok) return (await r.json()).candidates?.[0];
-    const errJ=await r.json().catch(()=>null);const gCode=String(errJ?.error?.status||'').replace(/[^A-Z0-9_]/gi,'').slice(0,40);
-    // Some API releases do not accept a JSON schema alongside search.
-    if(i<2&&r.status===400&&body.generationConfig?.responseJsonSchema) {
-      body.systemInstruction.parts[0].text+=" Return only JSON conforming to "+JSON.stringify(body.generationConfig.responseJsonSchema);
-      delete body.generationConfig.responseMimeType;
-      delete body.generationConfig.responseJsonSchema;
-      continue;
-    }
-    if(i<2&&[500,502,503,504].includes(r.status)){await new Promise(z=>setTimeout(z,800));continue;}console.error('GEMINI_FAIL',r.status);throw Object.assign(new Error('Provider'),{status:r.status,code:gCode});
-  }
-}
+async function generate(key,body){const urls=[ENDPOINT,'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent','https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent'];const deadline=Date.now()+48000;let lastErr=null,u=0,tries=0;while(tries<5&&Date.now()<deadline-1500){tries++;const rem=Math.max(3000,Math.min(16000,deadline-Date.now()));try{const r=await fetch(urls[u%urls.length],{method:"POST",signal:AbortSignal.timeout(rem),redirect:"error",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});if(r.ok)return (await r.json()).candidates?.[0];const errJ=await r.json().catch(()=>null);const gCode=String(errJ?.error?.status||'').replace(/[^A-Z0-9_]/gi,'').slice(0,40);console.error('GEMINI_FAIL',r.status,gCode,'slot:'+(u%urls.length));lastErr=Object.assign(new Error('Provider'),{status:r.status,code:gCode});if(r.status===400&&body.generationConfig?.responseJsonSchema){if(body.systemInstruction?.parts?.[0])body.systemInstruction.parts[0].text+=" Return only JSON conforming to "+JSON.stringify(body.generationConfig.responseJsonSchema);delete body.generationConfig.responseMimeType;delete body.generationConfig.responseJsonSchema;continue;}if(r.status===400&&body.tools){u++;continue;}if([404,429,500,502,503,504].includes(r.status)){u++;await new Promise(z=>setTimeout(z,r.status===404?100:500*tries));continue;}throw lastErr;}catch(e){if(e===lastErr)throw e;console.error('GEMINI_NET',e?.name,'slot:'+(u%urls.length));lastErr=e;u++;if(Date.now()<deadline-3000){await new Promise(z=>setTimeout(z,400));continue;}throw e;}}throw lastErr||new Error('Provider');}
 async function format(candidate,mode,lang){
   const raw=candidate?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||"").join("").trim();
   if(!raw || candidate.finishReason && candidate.finishReason!=="STOP") return fail(502,"incomplete");
