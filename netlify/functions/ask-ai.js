@@ -63,7 +63,7 @@ async function generate(key,body){
       delete body.generationConfig.responseJsonSchema;
       continue;
     }
-    throw Object.assign(new Error("Provider"),{status:r.status});
+    if(i===0&&[500,502,503,504].includes(r.status)){await new Promise(z=>setTimeout(z,800));continue;}console.error('GEMINI_FAIL',r.status);throw Object.assign(new Error('Provider'),{status:r.status});
   }
 }
 async function format(candidate,mode,lang){
