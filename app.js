@@ -567,7 +567,7 @@ async function ask(mode,q,url=""){
     const j=await post(mode,q,ctrl);
     if(id===requestId){
       $("modal").innerHTML=result(j);
-      if(url && j.checklist && url!==j.checklist.ref.url) $("modal").insertAdjacentHTML("beforeend",link(url,t("Application portal","आवेदन पोर्टल","Apply karne ka portal")));
+      if(url && j.checklist && url!==j.checklist.ref?.url) $("modal").insertAdjacentHTML("beforeend",link(url,t("Application portal","आवेदन पोर्टल","Apply karne ka portal")));
     }
   }catch(e){
     if(id!==requestId)return;
