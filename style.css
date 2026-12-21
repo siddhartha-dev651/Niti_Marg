@@ -416,6 +416,8 @@ button,.primary,.out{transition:transform .15s ease,box-shadow .15s ease,backgro
 @keyframes sheetUp{from{transform:translateY(32px);opacity:0}to{transform:translateY(0);opacity:1}}
 /* ROYAL_INDIGO_END */
 
+
 /* HIDE_HERO_ART_START */
-.hero svg,.hero img,.heroArt,.hero-art,.hero__art,.banner svg,.banner img,.illustration,.monument,.fort-art,[class*="hero" i] svg,[class*="hero" i] img,[class*="monument" i],[class*="fort" i]{display:none!important}
+.scene,.heroArt,.hero-art,.hero__art,.illustration,.monument,.fort-art,img[src*="skyline"],svg[src*="skyline"]{display:none!important}
+.hero{grid-template-columns:1fr!important}
 /* HIDE_HERO_ART_END */
