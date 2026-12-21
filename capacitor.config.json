@@ -5,11 +5,11 @@
   "server": { "androidScheme": "https", "cleartext": false },
   "plugins": {
     "SystemBars": { "insetsHandling": "css", "style": "DARK" },
-    "StatusBar": { "style": "DARK", "backgroundColor": "#0B1F3A", "overlaysWebView": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#1E1B4B", "overlaysWebView": false },
     "SplashScreen": {
       "launchShowDuration": 1200,
       "launchAutoHide": true,
-      "backgroundColor": "#0B1F3A",
+      "backgroundColor": "#1E1B4B",
       "androidSplashResourceName": "splash",
       "androidScaleType": "CENTER_INSIDE",
       "showSpinner": false
