@@ -51,19 +51,19 @@ function imagePart(image) {
 }
 async function generate(key,body){
   const end=AbortSignal.timeout(24000);
-  for(let i=0;i<2;i++){
+  for(let i=0;i<3;i++){
     const r=await fetch(ENDPOINT,{method:"POST",signal:end,redirect:"error",
       headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
     if(r.ok) return (await r.json()).candidates?.[0];
-    await r.body?.cancel();
+    const errJ=await r.json().catch(()=>null);const gCode=String(errJ?.error?.status||'').replace(/[^A-Z0-9_]/gi,'').slice(0,40);
     // Some API releases do not accept a JSON schema alongside search.
-    if(i===0 && r.status===400) {
+    if(i<2&&r.status===400&&body.generationConfig?.responseJsonSchema) {
       body.systemInstruction.parts[0].text+=" Return only JSON conforming to "+JSON.stringify(body.generationConfig.responseJsonSchema);
       delete body.generationConfig.responseMimeType;
       delete body.generationConfig.responseJsonSchema;
       continue;
     }
-    if(i===0&&[500,502,503,504].includes(r.status)){await new Promise(z=>setTimeout(z,800));continue;}console.error('GEMINI_FAIL',r.status);throw Object.assign(new Error('Provider'),{status:r.status});
+    if(i<2&&[500,502,503,504].includes(r.status)){await new Promise(z=>setTimeout(z,800));continue;}console.error('GEMINI_FAIL',r.status);throw Object.assign(new Error('Provider'),{status:r.status,code:gCode});
   }
 }
 async function format(candidate,mode,lang){
@@ -175,6 +175,6 @@ async function handleAI(request) {
   catch(e){
     if(e.status===429) return fail(429,"busy");
     if(e.name==="TimeoutError" || e.name==="AbortError") return fail(504,"timeout");
-    return fail(502,"provider");
+    return api(502,{error:"provider",detail:e.status?("http_"+e.status+(e.code?"_"+e.code:"")):(e.name||"err")});
   }
 }
