@@ -1,0 +1,32 @@
+name: Sync scheme announcements
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # 06:47 IST
+  workflow_dispatch:
+
+permissions: {}
+concurrency: sync-schemes
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refresh PIB and Google News updates
+        env:
+          PUBLIC_API_BASE_URL: ${{ vars.PUBLIC_API_BASE_URL }}
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$PUBLIC_API_BASE_URL" =~ ^https://[a-zA-Z0-9.-]+/?$ || -z "$SYNC_SECRET" ]]; then
+            echo "::error::Set PUBLIC_API_BASE_URL to the deployed HTTPS origin and configure SYNC_SECRET."
+            exit 1
+          fi
+          result=$(curl --fail --silent --show-error --retry 2 --max-time 60 \
+            --request POST --header "Authorization: Bearer $SYNC_SECRET" \
+            "${PUBLIC_API_BASE_URL%/}/api/sync-updates")
+          jq -e 'select(.ok == true) | {processed, failedFeeds}' <<< "$result"
+          if jq -e '.failedFeeds | length > 0' <<< "$result" > /dev/null; then
+            echo "::warning::One RSS feed was unavailable. Other updates were processed."
+          fi

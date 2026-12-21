@@ -1,0 +1,2 @@
+/*
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'{{api}}; form-action 'self'; frame-src 'self' about:; worker-src 'none'

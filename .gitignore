@@ -1,0 +1,17 @@
+# Local Netlify folder
+.netlify
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+dist/
+android/.gradle/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore

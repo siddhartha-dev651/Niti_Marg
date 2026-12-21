@@ -1,5 +1,11 @@
 "use strict";
 const $ = id=>document.getElementById(id);
+const apiBase=document.querySelector('meta[name="api-base"]')?.content||"";
+const nativeApp=window.Capacitor?.isNativePlatform?.() || ["file:","capacitor:"].includes(location.protocol);
+function apiURL(route){
+  if(nativeApp && !apiBase.startsWith("https://"))throw new Error("offline");
+  return apiBase+"/api/"+route;
+}
 const esc = value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const paths = {
   menu:"M3 5h18M3 12h18M3 19h18",
@@ -7,6 +13,7 @@ const paths = {
   search:"M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2 6 6 6",
   bookmark:"M5 4q0-2 2-2h10q2 0 2 2v18l-7-5-7 5Z",
   grid:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  news:"M5 5H2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V3H6v16a2 2 0 0 1-2 2m6-14h8m-8 5h8m-8 5h5",
   exam:"m2 9 10-5 10 5-10 5Zm4 2v6q6 5 12 0v-6m4-2v7",
   leaf:"M12 21v-6Q12 8 21 7q1 9-9 9ZM12 14Q2 14 3 5q9 0 9 9ZM8 21h8",
   pension:"M13 11 8 6c-3-4 3-6 5-3 3-3 8-1 5 3ZM2 14h4v7H2zM6 15l3-2h5a2 2 0 0 1 0 4h-3m5-1 4-2q4 0 1 3l-6 4H9l-3-1",
@@ -40,15 +47,24 @@ const t=(a,b,c)=>lang==="hi"?b:lang==="hinglish"?c||a:a;
 const local=s=>t(...s.split("|"));
 const tabs={
   schemes:["grid","Latest Schemes|नई योजनाएँ|Nayi Yojnayen"],
+  updates:["news","Latest Updates|ताज़ा खबरें|Latest Updates"],
   exams:["exam","Govt Exams|सरकारी परीक्षाएँ|Sarkari Exams"],
   agriculture:["leaf","Agriculture|कृषि|Kheti"],
   pensions:["pension","Pensions|पेंशन|Pension"],
   checklist:["list","Form Checklist|फ़ॉर्म चेकलिस्ट|Form Checklist"],
   tools:["tools","Document Tools|दस्तावेज़ टूल|Document Tools"],
-  brochure:["book","Brochure|जानकारी पुस्तिका|Guide"]
+  brochure:["book","About & guide|परिचय और गाइड|About & guide"]
 };
 const regions={central:"Central|केंद्र|Central",up:"Uttar Pradesh|उत्तर प्रदेश",mh:"Maharashtra|महाराष्ट्र",br:"Bihar|बिहार"};
-const categories={farm:"Agriculture|कृषि|Kheti",study:"Education|शिक्षा|Padhai",power:"Energy|ऊर्जा|Bijli",health:"Health|स्वास्थ्य|Sehat",home:"Housing|आवास|Awas",worker:"Livelihood|रोज़गार|Rozgaar",women:"Women & girls|महिलाएँ और बालिकाएँ|Mahilayen aur betiyan"};
+const categories={
+  farm:"Agriculture|कृषि|Kheti",bank:"Banking/Loans|बैंकिंग और ऋण|Banking aur loan",
+  study:"Education|शिक्षा|Padhai",power:"Energy|ऊर्जा|Bijli",health:"Health|स्वास्थ्य|Sehat",
+  home:"Housing|आवास|Awas",pensions:"Pension|पेंशन|Pension",worker:"Small Business|लघु व्यवसाय|Chhota vyapar",
+  welfare:"Social Welfare|समाज कल्याण|Samaj kalyan",women:"Women Empowerment|महिला सशक्तिकरण|Mahila sashaktikaran",
+  youth:"Youth Skill & Employment|युवा कौशल और रोज़गार|Yuva skills aur rozgaar"
+};
+const english=(choices,id)=>choices[id]?.split("|")[0]||"";
+const localized=(choices,value)=>local(Object.values(choices).find(s=>s.split("|")[0]===value)||"")||value;
 const schemes=[
  ["kisan","central","farm",0,"PM-KISAN Samman Nidhi|पीएम-किसान सम्मान निधि","Income support for eligible landholding farmer families, paid in three instalments each year.|पात्र भूमिधारक किसान परिवारों को साल में तीन किस्तों में आय सहायता।|Patra zameendaar kisan parivaron ko saal mein teen kishton mein madad.","pmkisan.gov.in","PM Kisan agriculture farming farmer kisan samman nidhi किसान"],
  ["scholar","up","study",1,"UP Scholarship|यूपी छात्रवृत्ति|UP Scholarship","Pre-matric and post-matric scholarships and fee reimbursement for eligible UP students.|यूपी के पात्र विद्यार्थियों के लिए दशमोत्तर व पूर्वदशम छात्रवृत्ति और शुल्क प्रतिपूर्ति।|UP ke eligible students ke liye pre-matric, post-matric scholarship aur fees ki bharpai.","scholarship.up.gov.in","school college education chhatravritti छात्रवृत्ति"],
@@ -113,8 +129,23 @@ function examNotice(id,q,age){
   return `<div class="examStatus"><span class="status ${tone}">${icon("clock")}${status}</span>${n?link(n.source,t("View notice","सूचना देखें","Notice dekhein")):""}</div>${examDetails(local(q),local(n?.age||age),n?local(n.dates):unknown())}`;
 }
 const directory=[...new Map([...schemes,...exams,...agriculture,...pensions].map(r=>[r[0],r])).values()];
+// Reuse the existing artwork, translations and bookmark IDs for seeded schemes.
+const legacyIds=new Map([
+  ["pm-kisan-samman-nidhi","kisan"],["up-scholarship-pre-post-matric","scholar"],
+  ["pm-surya-ghar-muft-bijli-yojana","solar"],["ayushman-bharat-pm-jay","ayushman"],
+  ["pm-awas-yojana-urban-2","awas"],["pm-vishwakarma","art"],["up-kanya-sumangala-yojana","kanya"],
+  ["pm-fasal-bima-yojana","bima"],["kisan-credit-card","kcc"],["up-krishi-anudan-darshan","darshan"],
+  ["up-old-age-pension","old"],["up-widow-pension","widow"],["up-divyang-pension","disability"],
+  ["atal-pension-yojana","apy"]
+]);
+const itemId=item=>Array.isArray(item)?item[0]:legacyIds.get(item.slug)||"scheme:"+item.slug;
+const isScheme=row=>["slug","title","state","category"].every(k=>typeof row?.[k]==="string"&&row[k].trim());
+const originals=new Map(directory.map(item=>[itemId(item),item]));
+const catalog=new Map(originals);
+const savedSchemes=read("savedSchemes",[]);
+if(Array.isArray(savedSchemes))for(const row of savedSchemes.filter(isScheme))catalog.set(itemId(row),row);
 const initial=read("saved",[]);
-const saved=new Set(directory.filter(r=>Array.isArray(initial)&&initial.includes(r[0])).map(r=>r[0]));
+const saved=new Set(Array.isArray(initial)?initial.filter(id=>catalog.has(id)):[]);
 let active="schemes",region="all",category="",timer,requestId=0,pending,chatPending,shotData=null;
 const unknown=()=>t("Check official notification.","आधिकारिक अधिसूचना देखें।","Official notification check karein.");
 const official=()=>t("Official portal","आधिकारिक पोर्टल","Official portal");
@@ -135,15 +166,14 @@ function translate(){
   $("skip").textContent=t("Skip to content","सीधे सामग्री पर जाएँ","Content par jaayen");
   $("savedText").textContent=t("Saved","सहेजे गए","Saved");
   updateCount();
-  $("eyebrow").textContent=t("India’s citizen services portal","नागरिक सेवाओं के लिए आपका साथी","India ka citizen services portal");
+  $("eyebrow").textContent=t("Independent citizen guide","नागरिक सेवाओं के लिए आपका साथी","Aapki independent guide");
   $("headline").innerHTML=t("Find schemes.<br><em>Get form-ready.</em>","योजना खोजें।<br><em>फ़ॉर्म की तैयारी करें।</em>","Yojana khojein.<br><em>Form-ready banein.</em>");
   $("lead").textContent=t("Explore government schemes, exams and the documents you need to apply.","सरकारी योजनाएँ, परीक्षाएँ और आवेदन के लिए ज़रूरी दस्तावेज़ जानें।","Sarkari yojnayen, exams aur apply karne ke liye zaroori documents jaaniye.");
   $("query").placeholder=t("Search schemes, exams or forms…","योजना, परीक्षा या फ़ॉर्म खोजें…","Yojana, exam ya form khojein…");
   $("query").setAttribute("aria-label",$("query").placeholder);
   $("searchBtn").innerHTML=t("Search","खोजें","Search")+icon("arrow");
   $("popular").innerHTML=`<span>${t("Popular","लोकप्रिय","Popular")}</span>`+["kisan","ssc","scholar"].map((id,i)=>`<button data-pop="${id}">${[t("PM-KISAN","पीएम-किसान"),local(exams[1][4]),local(schemes[1][4])][i]}</button>`).join("");
-  $("disclaimer").textContent=t("Independent public guide. Always confirm current rules and dates with the issuing authority.","स्वतंत्र जन मार्गदर्शिका। नियमों और तिथियों की पुष्टि संबंधित विभाग से करें।","Independent guide hai. Rules aur dates hamesha official department se confirm karein.");
-  $("infoLink").textContent=t("Citizen guide","नागरिक मार्गदर्शिका","Citizen guide");
+  $("infoLink").textContent=t("About NitiMarg","NitiMarg के बारे में","About NitiMarg");
   $("chatTitle").textContent=$("saathi").textContent=t("Form Saathi","फ़ॉर्म साथी");
   const close=t("Close","बंद करें","Band karein");
   label("closeDialog",close);label("closeChat",close);label("clearChat",t("Clear chat","चैट साफ़ करें","Chat hataayen"));
@@ -159,29 +189,181 @@ function updateCount(){
 }
 function bookmark(id){
   const on=saved.has(id),text=on?t("Remove from saved","सहेजे गए से हटाएँ","Saved se hatayen"):t("Save","सहेजें","Save");
-  return `<button data-save="${id}" class="save" aria-pressed="${on}" title="${text}" aria-label="${text}">${icon("bookmark")}</button>`;
+  return `<button data-save="${esc(id)}" class="save" aria-pressed="${on}" title="${text}" aria-label="${text}">${icon("bookmark")}</button>`;
+}
+function sourceURL(value,news=false){
+  try{
+    const u=new URL(value);
+    if(u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&
+      (/(^|\.)(gov|nic)\.in$/.test(u.hostname)||(news&&u.hostname==="news.google.com")))return u.href;
+  }catch{}
+  return "";
 }
 const aiButton=(name,url)=>`<button class="checkBtn" data-ai="${esc(name)}" data-url="${esc(url)}">${icon("list")}<span>${required()}</span></button>`;
 const detail=(a,b)=>`<div><dt>${a}</dt><dd>${esc(b||unknown())}</dd></div>`;
 const examDetails=(q,a,d,deadline)=>`<dl>${detail(t("Qualification","योग्यता"),q)}${detail(t("Age limit","आयु सीमा","Age limit"),a)}${detail(t("Important dates","महत्वपूर्ण तिथियाँ","Dates"),d)}${deadline?detail(t("Last date","अंतिम तिथि","Last date"),deadline):""}</dl>`;
-function card([id,state,cat,pic,title,desc,host,tags,q,age]){
-  const exam=cat==="exam",url="https://"+host;
-  const top=`<span class="badge">${icon(state==="central"?"bank":"pin")}${local(regions[state])}</span>${bookmark(id)}`;
+function card(item){
+  const row=Array.isArray(item)?null:item,id=itemId(item);
+  const [,state,cat,,title,desc,host,,q,age]=originals.get(id)||[];
+  const exam=cat==="exam",url=row?sourceURL(row.official_url):"https://"+host;
+  const area=row?.state||english(regions,state),type=row?.category||english(categories,cat);
+  const name=row?.title||title.split("|")[0],cycle=notices[id]?" "+notices[id].cycle:"";
+  const translated=lang!=="en"&&title;
+  const summary=translated?local(desc):row?.benefits||desc?.split("|")[0]||unknown();
+  const docs=Array.isArray(row?.documents_required)?row.documents_required.join(", "):"";
+  const more=row&&(row.eligibility||docs)?`<details class="requirements">
+    <summary>${t("Eligibility & documents","पात्रता और दस्तावेज़","Eligibility aur documents")}</summary>
+    <dl>${detail(t("Eligibility","पात्रता"),row.eligibility)}${detail(t("Documents","दस्तावेज़"),docs)}</dl></details>`:"";
+  const symbol=exam?"exam":({Agriculture:"leaf",Education:"book",Pension:"pension",Health:"pension",Energy:"spark","Banking/Loans":"bank","Small Business":"tools"})[type]||"bank";
+  const top=`<span class="badge">${icon(symbol)}${esc(localized(regions,area))}</span>${bookmark(id)}`;
   return `<article class="card">
-    <div class="cardTop ${pic===null?"plain":"pic"+pic}">${top}</div>
-    <div class="cardBody"><h3>${local(title)}${notices[id]?" "+notices[id].cycle:""}</h3>
-    ${exam?examNotice(id,q,age):`<p>${local(desc)}</p>`}
-    <div class="actions">${aiButton(title.split("|")[0]+(notices[id]?" "+notices[id].cycle:"")+" ("+regions[state].split("|")[0]+")",url)}
-    <div class="row">${link(url,official())}${exam?button("find-"+id,t("Check status","स्थिति जाँचें","Status dekhein"),"refresh","textBtn"):`<span class="type">${local(categories[cat]||tabs.pensions[1])}</span>`}</div></div></div></article>`;
+    <div class="cardTop">${top}</div>
+    <div class="cardBody"><h3>${esc(translated?local(title):name)}${cycle}</h3>
+    ${exam?examNotice(id,q,age):`<p>${esc(summary)}</p>${more}`}
+    <div class="actions">${aiButton(name+cycle+" ("+area+")",url)}
+    <div class="row">${url?link(url,official()):""}${exam?button("find-"+id,t("Check status","स्थिति जाँचें","Status dekhein"),"refresh","textBtn"):`<span class="type">${esc(localized(categories,type))}</span>`}</div></div></div></article>`;
 }
 const grid=items=>`<div class="cards">${items.map(card).join("")}</div>`;
 function filters(){
   return `<div class="filters"><div class="chips">${[["all",t("All schemes","सभी योजनाएँ","Sabhi yojnayen")],["central",local(regions.central)],["up",local(regions.up)],["others",t("Other states","अन्य राज्य","Baaki states")]].map(([id,title])=>`<button data-region="${id}" aria-pressed="${region===id}">${title}</button>`).join("")}</div>
   <label class="select">${icon("filter")}<select id="category" aria-label="${t("Category","श्रेणी")}"><option value="">${t("All categories","सभी श्रेणियाँ","Sab categories")}</option>${Object.entries(categories).map(([id,n])=>`<option value="${id}" ${category===id?"selected":""}>${local(n)}</option>`).join("")}</select></label></div>`;
 }
-function showSchemes(){
-  const items=schemes.filter(r=>(region==="all"||region===r[1]||region==="others"&&!["central","up"].includes(r[1]))&&(!category||r[2]===category));
-  $("list").innerHTML=items.length?grid(items):`<div class="empty">${t("No matching schemes in this directory.","इन फ़िल्टर के लिए कोई योजना नहीं मिली।","In filters mein koi scheme nahi mili.")}${button("reset",t("Clear filters","फ़िल्टर हटाएँ","Filters hataayen"),"refresh","outline")}</div>`;
+let feedRequest,queryText="",results=[],visibleCount=0;
+function beginFeed(){
+  feedRequest?.abort();
+  return feedRequest=new AbortController();
+}
+async function getJSON(url,controller,ms=11000){
+  const timeout=setTimeout(()=>controller.abort(),ms);
+  try{
+    const response=await fetch(url,{signal:controller.signal,credentials:"omit"});
+    if(!response.ok)throw new Error("offline");
+    return await response.json();
+  }finally{clearTimeout(timeout)}
+}
+// Production and Capacitor builds embed the fallback. Source previews use the JSON file.
+const offlineSchemes=($("offlineSchemes")?Promise.resolve().then(()=>JSON.parse($("offlineSchemes").textContent)):
+  getJSON("./assets/offline-fallback-schemes.json",new AbortController(),5000))
+  .then(rows=>rows.filter(isScheme)).catch(()=>[]);
+const tokens=s=>s.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu)||[];
+function localMatches(items,state,type){
+  const words=tokens(queryText);
+  return items.filter(item=>{
+    const builtIn=Array.isArray(item);
+    const area=builtIn?english(regions,item[1]):item.state;
+    const group=builtIn?english(categories,item[2]):item.category;
+    if(state==="others"?["Central","Uttar Pradesh"].includes(area):state&&state!==area)return false;
+    if(type&&type!==group)return false;
+    if(!queryText)return true;
+    const fields=builtIn?[item[4],item[7],regions[item[1]],categories[item[2]],item[2],item[0]]:
+      [item.slug,item.title,item.keywords,item.benefits,item.eligibility];
+    const haystack=tokens([area,group,...fields].join(" "));
+    return words.length>0&&words.every(w=>haystack.some(term=>term===w||(w.length>=3&&term.startsWith(w))));
+  });
+}
+function showNextPage(){
+  const page=results.slice(visibleCount,visibleCount+12);
+  $("schemeCards").insertAdjacentHTML("beforeend",page.map(card).join(""));
+  visibleCount+=page.length;
+  $("moreSchemes").hidden=visibleCount>=results.length;
+}
+function showResults(rows,localItems,loading=false,answer=null){
+  // Keep the familiar featured cards when browsing, but respect search ranking.
+  const merged=new Map();
+  if(!queryText)for(const item of localItems)merged.set(itemId(item),item);
+  for(const row of rows){
+    catalog.set(itemId(row),row);
+    merged.set(itemId(row),row);
+  }
+  if(queryText)for(const item of localItems)if(!merged.has(itemId(item)))merged.set(itemId(item),item);
+  results=[...merged.values()];
+  visibleCount=0;
+  const more=button("more",t("Show more","और देखें","Aur dekhein"),"down","outline");
+  const clear=button("reset",t("Reset search","खोज रीसेट करें","Search reset karein"),"refresh","outline");
+  $("list").innerHTML=results.length?`<div class="cards" id="schemeCards"></div><div id="moreSchemes">${more}</div>`:
+    loading||answer?"":`<div class="empty">${t("No matching schemes found.","कोई मिलती योजना नहीं मिली।","Koi scheme nahi mili.")}${clear}</div>`;
+  if(results.length)showNextPage();
+  if(answer){
+    const sources=answer.sources.map(ref=>({url:sourceURL(ref.url),host:ref.host}));
+    if(!sources.length||sources.some(ref=>!ref.url))throw new Error("unverified");
+    $("list").insertAdjacentHTML("afterbegin",`<section class="box searchAnswer">
+      <h3>${t("Live results","लाइव परिणाम","Live results")} · Gemini</h3>
+      <p>${esc(answer.text)}</p>
+      <div class="row">${sources.map(ref=>link(ref.url,ref.host)).join("")}</div>
+      ${sourcePanel({suggestions:answer.suggestions})}</section>`);
+  }
+  if(queryText&&!loading)$("list").insertAdjacentHTML("beforeend",`<div class="more">${aiButton(queryText,"")}</div>`);
+}
+function searchStatus(badge,message="",busy=false){
+  $("searchStatus").innerHTML=(badge?`<span class="resultBadge">${badge} · ${results.length}</span>`:"")+
+    (busy?`<span class="waiting"><i></i>${message}</span>`:message);
+}
+async function showSchemes(){
+  const request=beginFeed();
+  const state=region==="others"?"others":english(regions,region),type=english(categories,category);
+  const params=new URLSearchParams({q:queryText});
+  if(state)params.set("state",state);
+  if(type)params.set("category",type);
+  const localItems=localMatches(queryText?directory:schemes,state,type);
+  const instant=t("Instant results","तुरंत परिणाम","Instant results");
+  $("schemeTitle").textContent=queryText?t("Results for ","खोज परिणाम · ","Results · ")+"“"+queryText+"”":local(tabs.schemes[1]);
+  $("schemeAction").innerHTML=queryText?button("clearQuery",t("Clear search","खोज हटाएँ","Search hataayen"),"close","outline live"):
+    `<a class="outline live" href="#updates">${icon("news")}${local(tabs.updates[1])}</a>`;
+  showResults([],localItems,true);
+  searchStatus("",t("Checking the directory…","योजनाएँ खोज रहे हैं…","Schemes khoj rahe hain…"),true);
+  let rows=[],busy=false;
+  try{
+    const path=apiURL("search?"+params);
+    let data=await getJSON(path+"&phase=instant",request);
+    if(request!==feedRequest)return;
+    rows=data.schemes.filter(isScheme);
+    const live=data.needsLive&&queryText;
+    if(live){
+      showResults(rows,localItems,true);
+      searchStatus(results.length?instant:"",t("Searching official govt portals...","सरकारी पोर्टल पर खोज रहे हैं…","Sarkari portals par khoj rahe hain…"),true);
+      data=await getJSON(path,request,40000);
+      if(request!==feedRequest)return;
+      rows=data.schemes.filter(isScheme);
+    }
+    busy=data.warning==="busy";
+    if(busy||data.warning==="unavailable")throw new Error("unavailable");
+    showResults(rows,localItems,false,data.answer);
+    searchStatus(results.length?(data.discovered>0?t("Live results","लाइव परिणाम","Live results"):instant):"");
+  }catch{
+    if(request!==feedRequest)return;
+    const offline=await offlineSchemes;
+    if(request!==feedRequest)return;
+    showResults([...localMatches(offline,state,type),...rows],localItems);
+    searchStatus(rows.length?instant:t("Offline results","ऑफ़लाइन परिणाम","Offline results"),
+      busy?t("Live search has reached its limit. Try again later.","लाइव खोज की सीमा पूरी हो गई है। बाद में फिर कोशिश करें।","Live search ki limit poori ho gayi hai. Baad mein try karein."):
+      t("Live search is unavailable. Browse saved scheme information on this device.","लाइव खोज उपलब्ध नहीं है। इस डिवाइस पर उपलब्ध योजनाएँ देखें।","Live search abhi available nahi hai. Device par available schemes dekhein."));
+  }
+}
+function updateCard(row){
+  const url=sourceURL(row?.official_url,true);
+  if(!url||!row.title)return "";
+  const date=Date.parse(row.published_at||row.created_at);
+  const when=Number.isFinite(date)?new Date(date).toLocaleDateString(lang==="hi"?"hi-IN":"en-IN",
+    {timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric"}):"";
+  return `<article class="box update">
+    <div class="row"><strong>${esc(row.source||new URL(url).hostname)}</strong><span>${when}</span></div>
+    <h3>${esc(row.title)}</h3>${row.summary&&row.summary!==row.title?`<p>${esc(row.summary)}</p>`:""}
+    ${link(url,t("Read article","लेख पढ़ें","Article padhein"))}</article>`;
+}
+async function showUpdates(){
+  const request=beginFeed();
+  $("updates").innerHTML=`<div class="waiting"><i></i>${t("Loading updates…","खबरें लोड हो रही हैं…","Updates aa rahe hain…")}</div>`;
+  try{
+    const data=await getJSON(apiURL("updates"),request);
+    if(request!==feedRequest)return;
+    const cards=data.updates.map(updateCard).join("");
+    $("updates").innerHTML=cards?`<div class="topics">${cards}</div>`:
+      `<p class="empty">${t("No updates have been published yet.","अभी कोई खबर उपलब्ध नहीं है।","Abhi koi update nahi hai.")}</p>`;
+  }catch{
+    if(request!==feedRequest)return;
+    $("updates").innerHTML=`<div class="empty">${t("Updates are offline. You can still browse schemes on this device.","खबरें उपलब्ध नहीं हैं। कनेक्शन जाँचें।","Updates nahi mile. Internet check karein.")}
+      ${button("retryUpdates",t("Try again","फिर कोशिश करें","Retry"),"refresh","outline")}</div>`;
+  }
 }
 function brochure(){
   const topics=[
@@ -194,7 +376,8 @@ function brochure(){
     ["lock","Spot a fake government website|फ़र्ज़ी सरकारी वेबसाइट पहचानें|Fake sarkari site kaise pehchanein",
      "Read the entire domain before the first slash. Check that it ends in .gov.in or .nic.in, or follow the exact board address in its notification. A padlock alone proves no affiliation. Avoid shortened links, remote access apps and payments to personal UPI IDs. Never share an OTP or PIN.|पहले स्लैश से पहले पूरा डोमेन पढ़ें। अंत .gov.in या .nic.in हो या बोर्ड की अधिसूचना का सही पता हो। ताला दिखना सरकारी होने का प्रमाण नहीं है। छोटे लिंक, रिमोट एक्सेस ऐप और व्यक्तिगत UPI पर भुगतान से बचें। OTP या PIN न बताएँ।|Poora domain padhein. End .gov.in ya .nic.in ho ya board ki notification ka exact address ho. Lock icon kaafi nahi hai. Short links, remote access apps aur personal UPI payment se bachein. OTP ya PIN share na karein.","https://cybercrime.gov.in/","cybercrime.gov.in"]
   ];
-  return `<div class="title"><h2>${t("Citizen information guide","नागरिक जानकारी पुस्तिका","Citizen guide")}</h2>${button("print",t("Print / Save Brochure as PDF","प्रिंट करें / PDF सहेजें","Print / PDF save karein"),"print")}</div>
+  return `<section class="box about"><h2>${$("infoLink").textContent}</h2><p>${esc($("disclaimer").textContent)}</p></section>
+  <div class="title"><h2>${t("Citizen information guide","नागरिक जानकारी पुस्तिका","Citizen guide")}</h2>${button("print",t("Print / Save Brochure as PDF","प्रिंट करें / PDF सहेजें","Print / PDF save karein"),"print")}</div>
     <div class="topics">${topics.map(([ico,h,p,url,name])=>`<article class="box"><h3>${icon(ico)}${local(h)}</h3><p>${local(p)}</p>${link(url,name)}</article>`).join("")}</div>
     <section class="help box"><h3>${t("Official helplines","आधिकारिक हेल्पलाइन","Official helplines")}</h3>
     <div class="helpLinks">${[["181","Women’s helpline|महिला हेल्पलाइन|Women helpline"],["1076","UP Chief Minister’s helpline|यूपी मुख्यमंत्री हेल्पलाइन|UP CM helpline"],["1930","Report financial cyber fraud immediately|वित्तीय साइबर धोखाधड़ी की तुरंत रिपोर्ट करें|Financial cyber fraud turant report karein"]].map(([num,s])=>`<a href="tel:${num}"><b>${num}</b>${local(s)}</a>`).join("")}</div></section>`;
@@ -208,13 +391,19 @@ function finder(mode){
     <small>${t("Use public form names only. Leave out personal details.","सिर्फ़ फ़ॉर्म का नाम लिखें। निजी जानकारी न दें।","Sirf form ka naam daalein. Personal details na dein.")}</small></div>`;
 }
 function render(){
+  feedRequest?.abort();
+  feedRequest=null;
   translate();
   $("hero").hidden=active!=="schemes";
   const heading=local(tabs[active][1]);
   const title=s=>`<div class="title"><h2>${s}</h2></div>`;
   let html="";
   if(active==="schemes"){
-    html=`<div class="title"><h2>${heading}</h2>${button("latest",t("Fetch Latest Live Updates","नए लाइव अपडेट देखें","Latest live updates dekhein"),"refresh","outline live")}</div>${filters()}<div id="list"></div>`;
+    html=`<div class="title"><h2 id="schemeTitle"></h2><div id="schemeAction"></div></div>${filters()}
+      <div role="status" id="searchStatus"></div><div id="list"></div>`;
+  }else if(active==="updates"){
+    html=`<div class="title"><h2>${heading}</h2>${button("latest",t("Check open schemes (AI)","आवेदन की स्थिति जाँचें (AI)","Open schemes check karein (AI)"),"spark","outline live")}</div>
+      <div id="updates" aria-live="polite"></div>`;
   }else if(active==="exams"){
     html=title(t("Government exam notifications","सरकारी परीक्षा सूचनाएँ","Sarkari exam notifications"))+finder("exams")+`<p class="note">${t("Directory of recurring exams. Age ranges are indicative. Check the current notice for dates, post-specific rules and relaxations.","नियमित परीक्षाओं की सूची। आयु सीमा सांकेतिक है। तारीखें, पदवार नियम और छूट वर्तमान सूचना से मिलाएँ।","Ye recurring exams hain. Age indicative hai. Dates, post aur relaxation current notice se confirm karein.")}</p>`+grid([...exams].sort((a,b)=>Number(!!notices[b[0]])-Number(!!notices[a[0]])));
   }else if(active==="agriculture"){
@@ -229,6 +418,7 @@ function render(){
   else html=toolView();
   $("pane").innerHTML=html;
   if(active==="schemes")showSchemes();
+  if(active==="updates")showUpdates();
   if(active==="tools")initTool();
   if($("finder"))$("finder").onsubmit=e=>{e.preventDefault();const q=e.target.elements.q.value.trim();if(q)ask(active,q)};
 }
@@ -251,6 +441,19 @@ function navigate(){
   $("nav").scrollLeft=current.offsetLeft-20;
   window.scrollTo(0,0);
 }
+document.addEventListener("nitimarg-back",event=>{
+  const detail=$("pane").querySelector("details[open]");
+  if($("dialog").open)$("dialog").close();
+  else if(!$("chat").hidden)closeChat();
+  else if($("nav").classList.contains("expanded"))menu(false);
+  else if(detail)detail.open=false;
+  else if(active==="schemes"&&queryText){queryText=$("query").value="";showSchemes();window.scrollTo(0,0)}
+  else if(event.detail.canGoBack)history.back();
+  else if(active!=="schemes")location.replace("#schemes");
+  else return;
+  event.preventDefault();
+});
+document.addEventListener("nitimarg-link-error",()=>toast(t("Could not open your browser.","ब्राउज़र नहीं खुल सका।","Browser nahi khula.")));
 function popup(title,body,type=""){
   pending?.abort();requestId++;
   $("modalTitle").textContent=title;$("modal").innerHTML=body;$("modal").dataset.type=type;
@@ -262,18 +465,17 @@ $("closeDialog").onclick=()=>$("dialog").close();
 $("dialog").addEventListener("close",()=>{if($("dialog").open)return;requestId++;pending?.abort();$("modal").replaceChildren()});
 $("dialog").onclick=e=>{if(e.target===$("dialog")&&e.clientX!==0){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}};
 function savedView(){
-  popup($("savedText").textContent,saved.size?grid(directory.filter(r=>saved.has(r[0]))):`<p class="empty">${t("Use the bookmark on any card to save it on this device.","इस डिवाइस पर सहेजने के लिए कार्ड पर बुकमार्क दबाएँ।","Save karne ke liye card par bookmark dabayen.")}</p>`,"saved");
+  popup($("savedText").textContent,saved.size?grid([...saved].map(id=>catalog.get(id))):`<p class="empty">${t("Use the bookmark on any card to save it on this device.","इस डिवाइस पर सहेजने के लिए कार्ड पर बुकमार्क दबाएँ।","Save karne ke liye card par bookmark dabayen.")}</p>`,"saved");
 }
 $("savedBtn").onclick=savedView;
-const norm=s=>s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,"");
 function search(q){
-  const words=q.split(/\s+/).map(norm).filter(Boolean);
-  if(!words.length)return;
-  const found=directory.filter(r=>words.every(w=>norm([r[4],r[7],regions[r[1]],r[2],r[0]].join(" ")).includes(w)));
-  if(!found.length)return ask("checklist",q);
-  popup(t("Results for ","खोज परिणाम · ","Results · ")+q,grid(found)+`<div class="more">${aiButton(q,"")}</div>`,"matches");
+  if(!tokens(q).length)return;
+  queryText=$("query").value=q;
+  showSchemes();
+  $("pane").scrollIntoView({block:"start"});
 }
 $("global").onsubmit=e=>{e.preventDefault();search($("query").value.trim())};
+$("query").oninput=()=>{if(queryText&&!$("query").value){queryText="";showSchemes()}};
 document.addEventListener("change",e=>{if(e.target.id==="category"){category=e.target.value;showSchemes()}});
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");
@@ -288,16 +490,20 @@ document.addEventListener("click",e=>{
   }
   if(d.save){
     if(saved.has(d.save))saved.delete(d.save);else saved.add(d.save);
-    if(!put("saved",[...saved]))toast(t("Saved for this session only.","सिर्फ़ इस सत्र में सहेजा।","Sirf is session tak saved."));
+    const rows=[...saved].map(id=>catalog.get(id)).filter(isScheme);
+    if(!put("savedSchemes",rows)||!put("saved",[...saved]))toast(t("Saved for this session only.","सिर्फ़ इस सत्र में सहेजा।","Sirf is session tak saved."));
     updateCount();
     document.querySelectorAll("[data-save]").forEach(el=>{if(el.dataset.save===d.save)el.outerHTML=bookmark(d.save)});
     if($("dialog").open&&$("modal").dataset.type==="saved")savedView();
     return;
   }
-  if(d.pop){const item=directory.find(r=>r[0]===d.pop);$("query").value=local(item[4]);search(local(item[4]));return}
+  if(d.pop)return search(local(originals.get(d.pop)[4]));
+  if(d.do==="more")return showNextPage();
+  if(d.do==="retryUpdates")return showUpdates();
+  if(d.do==="clearQuery"){queryText=$("query").value="";showSchemes();$("query").focus();return}
   if(d.region||d.do==="reset"){
     region=d.region||"all";
-    if(!d.region){category="";$("category").value=""}
+    if(!d.region){category=$("category").value="";queryText=$("query").value=""}
     document.querySelectorAll("[data-region]").forEach(el=>el.setAttribute("aria-pressed",el.dataset.region===region));
     showSchemes();return;
   }
@@ -309,7 +515,7 @@ document.addEventListener("click",e=>{
 });
 function errorText(id){
   const errors={
-    unconfigured:"Live AI is not configured. The site owner must set GEMINI_API_KEY in Netlify and redeploy.|लाइव AI उपलब्ध नहीं है। साइट संचालक Netlify में GEMINI_API_KEY लगाकर पुनः डिप्लॉय करें।|Live AI ke liye site owner ko Netlify mein GEMINI_API_KEY set karke redeploy karna hoga.",
+    unconfigured:"Live AI is unavailable. Check the official portal.|लाइव AI उपलब्ध नहीं है। सरकारी पोर्टल देखें।|Live AI available nahi hai. Official portal dekhein.",
     unverified:"No matching official source could be confirmed. Check official notification.|आधिकारिक स्रोत की पुष्टि नहीं हुई। आधिकारिक अधिसूचना देखें।|Official source confirm nahi hua. Official notification check karein.",
     private:"Remove personal numbers and credentials first.|पहले निजी नंबर और पासवर्ड हटाएँ।|Pehle private numbers aur passwords hataayen.",
     busy:"Too many requests. Wait a minute and retry.|एक मिनट रुककर फिर कोशिश करें।|Ek minute baad dobara try karein.",
@@ -317,7 +523,7 @@ function errorText(id){
     large:"Choose a smaller file.|छोटी फ़ाइल चुनें।|Chhoti file chunein.",
     timeout:"The search took too long. Try a more specific question.|खोज में अधिक समय लगा। अधिक स्पष्ट सवाल पूछें।|Search timeout hua. Specific sawaal try karein.",
     incomplete:"The answer was incomplete. Try the exact form, year and state.|उत्तर अधूरा था। फ़ॉर्म का नाम, वर्ष और राज्य लिखें।|Answer adhura tha. Form, year aur state daalein.",
-    offline:"Live search needs a connection to the Netlify function. Check your connection or use an official portal.|लाइव खोज के लिए Netlify से कनेक्शन चाहिए। इंटरनेट जाँचें या आधिकारिक पोर्टल खोलें।|Live search ke liye Netlify connection chahiye. Internet check karein ya official portal kholein.",
+    offline:"Online help is unavailable. You can still browse schemes on this device.|इंटरनेट जाँचें या सरकारी पोर्टल खोलें।|Internet check karein ya official portal kholein.",
     provider:"AI is temporarily unavailable. Try again or open the official portal.|AI अभी उपलब्ध नहीं है। दोबारा कोशिश करें या आधिकारिक पोर्टल खोलें।|AI abhi available nahi hai. Retry karein ya official portal kholein."
   };
   return local(errors[id]||errors.provider);
@@ -325,7 +531,7 @@ function errorText(id){
 async function post(mode,query,controller,image){
   const timer=setTimeout(()=>controller.abort("timeout"),34000);
   try{
-    const r=await fetch("/api/ask-ai",{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,credentials:"omit",cache:"no-store",body:JSON.stringify({mode,query,lang,image})});
+    const r=await fetch(apiURL("ask-ai"),{method:"POST",headers:{"Content-Type":"application/json"},signal:controller.signal,credentials:"omit",cache:"no-store",body:JSON.stringify({mode,query,lang,image})});
     const j=await r.json().catch(()=>null);
     if(!r.ok||j?.mode!==mode)throw new Error(r.status===429?"busy":j?.error||"offline");
     return j;
@@ -657,7 +863,7 @@ function initTool(){
       if(id!==epoch)return;
       downloadURL=URL.createObjectURL(blob);
       const ext=tool==="pdf"?"pdf":"jpg";
-      $("output").innerHTML=`${tool==="pdf"?"":`<img alt="${t("Output preview","परिणाम","Preview")}" src="${downloadURL}">`}<a class="primary" download="YojanaSetu-${tool}.${ext}" href="${downloadURL}">${icon("download")}${t("Download","डाउनलोड","Download")} ${ext.toUpperCase()} · ${sizeOf(blob)}</a>`;
+      $("output").innerHTML=`${tool==="pdf"?"":`<img alt="${t("Output preview","परिणाम","Preview")}" src="${downloadURL}">`}<a class="primary" download="NitiMarg-${tool}.${ext}" href="${downloadURL}">${icon("download")}${t("Download","डाउनलोड","Download")} ${ext.toUpperCase()} · ${sizeOf(blob)}</a>`;
     }catch{if(id===epoch)$("output").textContent=t("Could not process this file. Try a different image or a larger target.","फ़ाइल तैयार नहीं हुई। दूसरी फ़ोटो या बड़ा आकार चुनें।","Doosri photo ya bada target try karein.")}
     finally{if(id===epoch)busy(false)}
   };

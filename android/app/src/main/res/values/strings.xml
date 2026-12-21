@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">NitiMarg</string>
+    <string name="title_activity_main">NitiMarg</string>
+    <string name="package_name">com.nitimarg.app</string>
+    <string name="custom_url_scheme">com.nitimarg.app</string>
+</resources>

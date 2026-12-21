@@ -1,0 +1,6 @@
+.env*
+.netlify/
+android/
+netlify.toml
+*.keystore
+*.jks

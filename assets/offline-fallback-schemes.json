@@ -1,0 +1,838 @@
+[
+  {
+    "slug": "pm-kisan-samman-nidhi",
+    "title": "PM-KISAN Samman Nidhi",
+    "state": "Central",
+    "category": "Agriculture",
+    "eligibility": "Small, marginal, and other eligible landholding farmer families in India with cultivable land records (excluding income-tax payers, institutional landholders, and specified government/pensioner categories).",
+    "benefits": "Rs 6,000 per year transferred via DBT in three equal instalments of Rs 2,000 every four months directly to the Aadhaar-seeded bank account.",
+    "documents_required": [
+      "Aadhaar Card (e-KYC completed)",
+      "Landholding records (Khatauni / RoR)",
+      "Aadhaar-seeded bank account details",
+      "Mobile number linked with Aadhaar"
+    ],
+    "official_url": "https://pmkisan.gov.in/",
+    "keywords": [
+      "pm kisan",
+      "kisan",
+      "farmer",
+      "kheti",
+      "samman nidhi",
+      "kisht",
+      "instalment",
+      "income support",
+      "agriculture",
+      "fasal",
+      "dbt",
+      "6000"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-fasal-bima-yojana",
+    "title": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "state": "Central",
+    "category": "Agriculture",
+    "eligibility": "All farmers including sharecroppers and tenant farmers growing notified crops in notified areas during Kharif or Rabi seasons.",
+    "benefits": "Affordable crop insurance covering losses from natural calamities, pests, and diseases. Farmer premium is capped at 2% for Kharif, 1.5% for Rabi, and 5% for commercial/horticultural crops.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Land ownership or tenancy agreement",
+      "Sowing certificate / crop details",
+      "Bank passbook",
+      "Mobile number"
+    ],
+    "official_url": "https://pmfby.gov.in/",
+    "keywords": [
+      "pmfby",
+      "fasal bima",
+      "crop insurance",
+      "kisan",
+      "kheti",
+      "barish nuksan",
+      "kharif",
+      "rabi",
+      "bima",
+      "agriculture",
+      "insurance"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "kisan-credit-card",
+    "title": "Kisan Credit Card (KCC)",
+    "state": "Central",
+    "category": "Agriculture",
+    "eligibility": "Individual/joint owner cultivators, tenant farmers, oral lessees, sharecroppers, SHGs/JLGs of farmers, and eligible animal husbandry or fisheries farmers.",
+    "benefits": "Short-term working capital credit for seeds, fertilizers, and allied activities at subsidized interest rates (effective 4% p.a. with prompt repayment incentive on eligible limits up to Rs 3 lakh).",
+    "documents_required": [
+      "Aadhaar Card",
+      "PAN Card (if applicable)",
+      "Land records / lease proof",
+      "Passport-size photographs",
+      "Completed KCC application form"
+    ],
+    "official_url": "https://fasalrin.gov.in/",
+    "keywords": [
+      "kcc",
+      "kisan credit card",
+      "kisan loan",
+      "kheti loan",
+      "krishi rin",
+      "fasal rin",
+      "farmer loan",
+      "low interest loan",
+      "agriculture",
+      "bank loan"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-krishi-sinchayee-yojana",
+    "title": "Pradhan Mantri Krishi Sinchayee Yojana (PMKSY)",
+    "state": "Central",
+    "category": "Agriculture",
+    "eligibility": "Farmers cultivating agricultural land across India eligible for state-notified micro-irrigation (drip or sprinkler) and watershed components.",
+    "benefits": "Financial subsidy for installing drip and sprinkler micro-irrigation systems under 'Per Drop More Crop' to conserve water and improve crop productivity.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Land ownership / Jamabandi records",
+      "Bank passbook copy",
+      "Passport-size photograph",
+      "Authorized vendor quotation for irrigation equipment"
+    ],
+    "official_url": "https://pmksy.gov.in/",
+    "keywords": [
+      "pmksy",
+      "sinchai",
+      "irrigation",
+      "drip irrigation",
+      "sprinkler",
+      "paani",
+      "kisan",
+      "kheti",
+      "water subsidy",
+      "agriculture"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-awas-yojana-urban-2",
+    "title": "Pradhan Mantri Awas Yojana – Urban 2.0 (PMAY-U 2.0)",
+    "state": "Central",
+    "category": "Housing",
+    "eligibility": "Eligible EWS (income up to Rs 3 lakh), LIG (up to Rs 6 lakh), and MIG (up to Rs 9 lakh) urban households with no pucca house anywhere in India.",
+    "benefits": "Central assistance up to Rs 2.50 lakh under BLC/AHP verticals, or 4% interest subsidy on the first Rs 8 lakh home loan (maximum Rs 1.80 lakh subsidy) under the Interest Subsidy Scheme (ISS).",
+    "documents_required": [
+      "Aadhaar Card of all family members",
+      "Income certificate / proof",
+      "Land ownership proof (for BLC)",
+      "Bank account details",
+      "Affidavit of no pucca house in India"
+    ],
+    "official_url": "https://pmaymis.gov.in/",
+    "keywords": [
+      "pmay",
+      "pmay urban",
+      "awas yojana",
+      "ghar",
+      "makan",
+      "home loan subsidy",
+      "shahri awas",
+      "housing",
+      "house",
+      "flat",
+      "pucca ghar"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-awas-yojana-gramin",
+    "title": "Pradhan Mantri Awas Yojana – Gramin (PMAY-G)",
+    "state": "Central",
+    "category": "Housing",
+    "eligibility": "Homeless rural families and households living in zero-, one-, or two-room kutcha houses identified via SECC/Awaas+ lists and verified by Gram Sabha.",
+    "benefits": "DBT grant of Rs 1.20 lakh in plain areas and Rs 1.30 lakh in hilly/difficult/IAP districts, plus Rs 12,000 for toilet construction (SBM-G) and 90–95 days of unskilled wages under MGNREGA.",
+    "documents_required": [
+      "Aadhaar Card",
+      "MGNREGA Job Card",
+      "Bank passbook linked with Aadhaar",
+      "Swachh Bharat Mission number (if available)",
+      "Consent for Aadhaar use"
+    ],
+    "official_url": "https://pmayg.nic.in/",
+    "keywords": [
+      "pmayg",
+      "pmay gramin",
+      "gramin awas",
+      "gaon ghar",
+      "makan subsidy",
+      "kutcha ghar",
+      "pucca makan",
+      "housing",
+      "rural house",
+      "awas"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "swachh-bharat-mission-gramin",
+    "title": "Swachh Bharat Mission – Gramin (IHHL Toilet Subsidy)",
+    "state": "Central",
+    "category": "Housing",
+    "eligibility": "Eligible rural households without an Individual Household Latrine (IHHL), prioritizing BPL and specified APL categories as per scheme guidelines.",
+    "benefits": "Financial incentive of Rs 12,000 transferred in instalments for constructing a safe, twin-pit household toilet with water access.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Bank passbook",
+      "Passport-size photograph",
+      "Geotagged site photo before and after construction"
+    ],
+    "official_url": "https://swachhbharatmission.ddws.gov.in/",
+    "keywords": [
+      "sbm gramin",
+      "shauchalaya",
+      "toilet subsidy",
+      "latrine",
+      "swachh bharat",
+      "ihhl",
+      "gaon",
+      "sanitation",
+      "housing",
+      "12000"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "ayushman-bharat-pm-jay",
+    "title": "Ayushman Bharat – PM-JAY",
+    "state": "Central",
+    "category": "Health",
+    "eligibility": "Poor and vulnerable families identified by SECC 2011 deprivation/occupational criteria and eligible RSBY/state-expanded beneficiary groups across participating states.",
+    "benefits": "Cashless secondary and tertiary hospitalisation cover of up to Rs 5 lakh per family per year at empanelled public and private hospitals across India.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Ration Card / PM letter / family ID",
+      "Mobile number for e-KYC verification"
+    ],
+    "official_url": "https://pmjay.gov.in/",
+    "keywords": [
+      "ayushman bharat",
+      "pmjay",
+      "ayushman card",
+      "golden card",
+      "ilaj",
+      "muft ilaj",
+      "hospital",
+      "health insurance",
+      "5 lakh",
+      "health",
+      "bima"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "ayushman-vay-vandana-card",
+    "title": "Ayushman Vay Vandana Card (70+ Senior Citizens)",
+    "state": "Central",
+    "category": "Health",
+    "eligibility": "All Indian senior citizens aged 70 years and above, regardless of family income level.",
+    "benefits": "Free annual cashless health cover up to Rs 5 lakh per year (dedicated top-up limit for seniors already inside PM-JAY families) at empanelled hospitals.",
+    "documents_required": [
+      "Aadhaar Card showing age 70+",
+      "Mobile number linked to Aadhaar for e-KYC",
+      "Recent live photo capture during registration"
+    ],
+    "official_url": "https://beneficiary.nha.gov.in/",
+    "keywords": [
+      "vay vandana",
+      "70 plus health card",
+      "senior citizen ayushman",
+      "buzurg ilaj",
+      "old age health",
+      "free hospital",
+      "5 lakh",
+      "health",
+      "pmjay"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-bhartiya-janaushadhi-pariyojana",
+    "title": "Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP)",
+    "state": "Central",
+    "category": "Health",
+    "eligibility": "Open to all citizens buying generic medicines at Janaushadhi Kendras. Entrepreneurs/pharmacists can apply to open a Kendra as per Bureau guidelines.",
+    "benefits": "Quality-assured generic medicines and surgical items sold at typically 50%–80% lower prices than branded equivalents through a nationwide network of Kendras.",
+    "documents_required": [
+      "Doctor prescription (for scheduled medicines)",
+      "No ID required for walk-in purchases; Pharmacist license/Aadhaar/PAN to open a Kendra"
+    ],
+    "official_url": "https://janaushadhi.gov.in/",
+    "keywords": [
+      "janaushadhi",
+      "jan aushadhi",
+      "sasti dawa",
+      "generic medicine",
+      "dawai",
+      "pharmacy",
+      "medical",
+      "ilaj",
+      "health",
+      "cheap medicine"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "janani-suraksha-yojana",
+    "title": "Janani Suraksha Yojana (JSY)",
+    "state": "Central",
+    "category": "Health",
+    "eligibility": "Pregnant women delivering in government or accredited private health facilities, with special focus on BPL, SC, and ST mothers (all pregnant women in Low Performing States).",
+    "benefits": "Direct cash assistance for institutional delivery (up to Rs 1,400 in rural and Rs 1,000 in urban areas of Low Performing States, plus ASHA incentives) to reduce maternal and neonatal mortality.",
+    "documents_required": [
+      "Aadhaar Card",
+      "MCP (Mother & Child Protection) Card",
+      "JSY registration card",
+      "Bank passbook",
+      "BPL/SC/ST certificate (where applicable)"
+    ],
+    "official_url": "https://nhm.gov.in/",
+    "keywords": [
+      "jsy",
+      "janani suraksha",
+      "delivery",
+      "pregnant",
+      "prasav",
+      "maa",
+      "maternity cash",
+      "asha",
+      "hospital delivery",
+      "health"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-matru-vandana-yojana",
+    "title": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+    "state": "Central",
+    "category": "Health",
+    "eligibility": "Eligible pregnant and lactating women from socially/economically disadvantaged categories (not receiving paid maternity leave from central/state government or PSUs).",
+    "benefits": "DBT cash benefit of Rs 5,000 in two instalments for the first child, and Rs 6,000 in a single instalment for the second child if it is a girl.",
+    "documents_required": [
+      "Aadhaar Card",
+      "MCP Card (with ANC checkup details)",
+      "Bank/Post Office account passbook (Aadhaar seeded)",
+      "Eligibility proof (e.g., BPL/e-Shram/SC-ST/PM-JAY/Kisan Samman)"
+    ],
+    "official_url": "https://pmmvy.wcd.gov.in/",
+    "keywords": [
+      "pmmvy",
+      "matru vandana",
+      "pregnancy",
+      "garbhwati",
+      "maternity",
+      "5000",
+      "6000",
+      "second girl child",
+      "mahila",
+      "health",
+      "dbt"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "ni-kshay-poshan-yojana",
+    "title": "Ni-kshay Poshan Yojana (TB Nutrition Support)",
+    "state": "Central",
+    "category": "Health",
+    "eligibility": "All notified Tuberculosis (TB) patients registered on the national Ni-kshay portal undergoing active anti-TB treatment (public or private sector).",
+    "benefits": "Direct Benefit Transfer of Rs 1,000 per month for nutritional support throughout the entire duration of TB treatment.",
+    "documents_required": [
+      "Aadhaar Card (or valid ID)",
+      "TB notification & treatment record from doctor/facility",
+      "Bank account details (patient or guardian for minors)"
+    ],
+    "official_url": "https://tbcindia.mohfw.gov.in/",
+    "keywords": [
+      "nikshay",
+      "ni-kshay",
+      "tb",
+      "tuberculosis",
+      "tb poshan",
+      "1000 per month",
+      "tapedik",
+      "nutrition",
+      "ilaj",
+      "health",
+      "dbt"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-jan-dhan-yojana",
+    "title": "Pradhan Mantri Jan Dhan Yojana (PMJDY)",
+    "state": "Central",
+    "category": "Banking/Loans",
+    "eligibility": "Any Indian citizen aged 10 years or above who does not already hold a basic savings bank account.",
+    "benefits": "Zero-balance Basic Savings Bank Deposit account with free RuPay debit card, inbuilt Rs 2 lakh accident cover (for accounts opened after Aug 2018), DBT access, and overdraft facility up to Rs 10,000 for eligible holders.",
+    "documents_required": [
+      "Aadhaar Card (or Passport / Voter ID / PAN / Driving License)",
+      "Passport-size photograph",
+      "Small account declaration if lacking OVD"
+    ],
+    "official_url": "https://pmjdy.gov.in/",
+    "keywords": [
+      "jan dhan",
+      "pmjdy",
+      "zero balance account",
+      "bank khata",
+      "rupay card",
+      "dbt account",
+      "overdraft",
+      "banking",
+      "bank"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-jeevan-jyoti-bima-yojana",
+    "title": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+    "state": "Central",
+    "category": "Banking/Loans",
+    "eligibility": "Bank or post office savings account holders aged 18 to 50 years (renewable annually up to age 55) giving auto-debit consent.",
+    "benefits": "One-year renewable life insurance cover of Rs 2 lakh payable on death due to any reason at a flat annual premium of Rs 436.",
+    "documents_required": [
+      "Active savings bank / post office account",
+      "Aadhaar Card",
+      "Completed consent-cum-declaration form",
+      "Nominee details"
+    ],
+    "official_url": "https://financialservices.gov.in/",
+    "keywords": [
+      "pmjjby",
+      "jeevan jyoti",
+      "life insurance",
+      "436",
+      "2 lakh bima",
+      "bank insurance",
+      "jeevan bima",
+      "banking",
+      "insurance"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-suraksha-bima-yojana",
+    "title": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+    "state": "Central",
+    "category": "Banking/Loans",
+    "eligibility": "Bank or post office savings account holders aged 18 to 70 years giving auto-debit consent.",
+    "benefits": "Accidental insurance cover of Rs 2 lakh for accidental death or total permanent disability, and Rs 1 lakh for partial permanent disability, at just Rs 20 per year.",
+    "documents_required": [
+      "Active savings bank / post office account",
+      "Aadhaar Card",
+      "Auto-debit consent form",
+      "Nominee details"
+    ],
+    "official_url": "https://financialservices.gov.in/",
+    "keywords": [
+      "pmsby",
+      "suraksha bima",
+      "accident insurance",
+      "20 rupees bima",
+      "durghatna bima",
+      "2 lakh",
+      "bank insurance",
+      "banking",
+      "insurance"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "sukanya-samriddhi-yojana",
+    "title": "Sukanya Samriddhi Yojana (SSY)",
+    "state": "Central",
+    "category": "Banking/Loans",
+    "eligibility": "Parents or legal guardians of a resident Indian girl child below 10 years of age (maximum two accounts per family, with exception for twins/triplets).",
+    "benefits": "Government-backed small savings scheme offering sovereign safety, high notified quarterly interest rate, EEE tax benefits under old regime (Section 80C), and long-term corpus for education/marriage.",
+    "documents_required": [
+      "Girl child's Birth Certificate",
+      "Parent/guardian Aadhaar Card and PAN Card",
+      "Address proof",
+      "Initial deposit (minimum Rs 250)"
+    ],
+    "official_url": "https://www.indiapost.gov.in/",
+    "keywords": [
+      "sukanya samriddhi",
+      "ssy",
+      "beti yojana",
+      "girl child saving",
+      "post office",
+      "ladli saving",
+      "80c",
+      "banking",
+      "savings",
+      "beti"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "public-provident-fund",
+    "title": "Public Provident Fund (PPF)",
+    "state": "Central",
+    "category": "Banking/Loans",
+    "eligibility": "Any resident Indian individual (one account per person; parents may open one on behalf of a minor). NRIs cannot open new PPF accounts.",
+    "benefits": "Long-term 15-year sovereign-backed savings account (extendable in 5-year blocks) with quarterly notified tax-free interest, partial withdrawal/loan facility, and deposits from Rs 500 to Rs 1.5 lakh/year.",
+    "documents_required": [
+      "Aadhaar Card",
+      "PAN Card",
+      "Passport-size photograph",
+      "Address proof",
+      "Nomination form"
+    ],
+    "official_url": "https://www.indiapost.gov.in/",
+    "keywords": [
+      "ppf",
+      "public provident fund",
+      "tax saving",
+      "post office saving",
+      "long term saving",
+      "80c",
+      "retirement saving",
+      "banking",
+      "savings"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-vidyalaxmi",
+    "title": "PM-Vidyalaxmi Education Loan Scheme",
+    "state": "Central",
+    "category": "Banking/Loans",
+    "eligibility": "Meritorious Indian students admitted to notified Quality Higher Educational Institutions (QHEIs) seeking collateral-free education loans.",
+    "benefits": "Collateral-free, guarantor-free loans with 75% government credit guarantee on loans up to Rs 7.5 lakh, plus 3% interest subvention on loans up to Rs 10 lakh for families with annual income up to Rs 8 lakh (full subvention up to Rs 4.5 lakh under CSIS).",
+    "documents_required": [
+      "Aadhaar Card & PAN Card",
+      "QHEI admission letter and fee structure",
+      "Academic marksheets",
+      "Family income certificate",
+      "Bank account details"
+    ],
+    "official_url": "https://www.myscheme.gov.in/",
+    "keywords": [
+      "pm vidyalaxmi",
+      "education loan",
+      "padhai loan",
+      "student loan",
+      "college loan",
+      "no collateral loan",
+      "interest subsidy",
+      "banking",
+      "loan"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "atal-pension-yojana",
+    "title": "Atal Pension Yojana (APY)",
+    "state": "Central",
+    "category": "Pension",
+    "eligibility": "Indian citizens aged 18 to 40 years with a savings bank or post office account who are not and have never been income-tax payers.",
+    "benefits": "Guaranteed monthly pension of Rs 1,000, Rs 2,000, Rs 3,000, Rs 4,000, or Rs 5,000 starting at age 60 depending on age at entry and monthly contribution, with spouse pension and nominee corpus return.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Savings bank / post office account details",
+      "Active mobile number",
+      "Nominee details"
+    ],
+    "official_url": "https://www.indiapost.gov.in/",
+    "keywords": [
+      "apy",
+      "atal pension",
+      "pension",
+      "5000 pension",
+      "budhapa pension",
+      "retirement",
+      "unorganized worker",
+      "bank pension"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-kisan-maandhan-yojana",
+    "title": "PM Kisan Maandhan Yojana (PM-KMY)",
+    "state": "Central",
+    "category": "Pension",
+    "eligibility": "Small and marginal farmers aged 18 to 40 years owning cultivable land up to 2 hectares (not covered under NPS/ESIC/EPFO or income-tax payer exclusions).",
+    "benefits": "Voluntary contributory old-age pension paying Rs 3,000 per month after attaining age 60, with an equal matching contribution made by the Central Government.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Savings bank account / PM-KISAN account",
+      "Landholding records (up to 2 hectares)",
+      "Nominee details"
+    ],
+    "official_url": "https://www.myscheme.gov.in/",
+    "keywords": [
+      "pm kmy",
+      "kisan maandhan",
+      "kisan pension",
+      "3000 pension",
+      "farmer pension",
+      "budhapa",
+      "retirement",
+      "pension"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-shram-yogi-maandhan",
+    "title": "Pradhan Mantri Shram Yogi Maandhan (PM-SYM)",
+    "state": "Central",
+    "category": "Pension",
+    "eligibility": "Unorganized sector workers (street vendors, drivers, domestic help, construction workers, etc.) aged 18 to 40 years with monthly income up to Rs 15,000 and not enrolled in EPFO/ESIC/NPS.",
+    "benefits": "Guaranteed monthly pension of Rs 3,000 after age 60 with 50% matching government contribution to the worker's monthly deposit (Rs 55 to Rs 200 based on entry age).",
+    "documents_required": [
+      "Aadhaar Card",
+      "Savings bank account / Jan Dhan passbook with IFSC",
+      "Active mobile number"
+    ],
+    "official_url": "https://labour.gov.in/",
+    "keywords": [
+      "pmsym",
+      "shram yogi",
+      "mazdoor pension",
+      "worker pension",
+      "3000 pension",
+      "eshram",
+      "unorganized worker",
+      "pension"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "ign-old-age-pension-scheme",
+    "title": "Indira Gandhi National Old Age Pension (IGNOAPS)",
+    "state": "Central",
+    "category": "Pension",
+    "eligibility": "Senior citizens aged 60 years or older belonging to a household living Below the Poverty Line (BPL) as per central/state criteria.",
+    "benefits": "Non-contributory monthly central pension (Rs 200/month for ages 60–79; Rs 500/month for 80+), typically supplemented by state government top-ups via DBT.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Age proof",
+      "BPL ration card / income certificate",
+      "Bank / post office passbook"
+    ],
+    "official_url": "https://nsap.nic.in/",
+    "keywords": [
+      "ignoaps",
+      "old age pension",
+      "vridhavastha pension",
+      "budhapa pension",
+      "bpl pension",
+      "senior citizen",
+      "nsap",
+      "pension"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-surya-ghar-muft-bijli-yojana",
+    "title": "PM Surya Ghar: Muft Bijli Yojana",
+    "state": "Central",
+    "category": "Energy",
+    "eligibility": "Indian residential homeowners with a roof suitable for solar panels and an active grid electricity connection who have not previously availed rooftop solar subsidy.",
+    "benefits": "Up to 300 units of free electricity per month via rooftop solar. Direct subsidy of Rs 30,000 for 1 kW, Rs 60,000 for 2 kW, and flat Rs 78,000 for 3 kW or higher capacity residential systems.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Recent electricity bill (consumer number)",
+      "Proof of house/roof ownership",
+      "Bank passbook / cancelled cheque for subsidy DBT"
+    ],
+    "official_url": "https://www.pmsuryaghar.gov.in/",
+    "keywords": [
+      "pm surya ghar",
+      "rooftop solar",
+      "solar subsidy",
+      "muft bijli",
+      "free electricity",
+      "78000 subsidy",
+      "solar panel",
+      "bijli",
+      "energy"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-ujjwala-yojana",
+    "title": "Pradhan Mantri Ujjwala Yojana (PMUY)",
+    "state": "Central",
+    "category": "Energy",
+    "eligibility": "Adult women (18+) from poor/SECC/BPL/SC/ST/PMAY/AAY/eligible migrant households with no existing LPG connection in the household.",
+    "benefits": "Deposit-free domestic LPG connection with financial support covering security deposit, regulator, hose, and installation, plus targeted per-cylinder refill subsidy transferred directly to the bank account.",
+    "documents_required": [
+      "Aadhaar Card (applicant & adult family members)",
+      "Ration Card / state family ID",
+      "Bank account passbook",
+      "Self-declaration for migrant/poor households"
+    ],
+    "official_url": "https://www.pmuy.gov.in/",
+    "keywords": [
+      "pmuy",
+      "ujjwala",
+      "free gas cylinder",
+      "lpg connection",
+      "gas chulha",
+      "rasoi gas",
+      "cylinder subsidy",
+      "energy",
+      "gas"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-kusum",
+    "title": "PM-KUSUM (Solar Pumps & Feeder Solarisation)",
+    "state": "Central",
+    "category": "Energy",
+    "eligibility": "Individual farmers, groups of farmers, cooperatives, panchayats, and FPOs applying through state renewable energy nodal agencies (DISCOM/SNA).",
+    "benefits": "Capital subsidy (up to 60% combined central + state share in most states, higher in special category states) for installing standalone solar irrigation pumps and solarising grid-connected agricultural pumps.",
+    "documents_required": [
+      "Aadhaar Card",
+      "Land records (Khatauni / RoR)",
+      "Bank passbook",
+      "Electricity bill (for grid-connected pump solarisation)",
+      "Farmer registration / photograph"
+    ],
+    "official_url": "https://mnre.gov.in/",
+    "keywords": [
+      "pm kusum",
+      "solar pump",
+      "kusum yojana",
+      "khet solar",
+      "solar tubewell",
+      "kisan bijli",
+      "irrigation pump",
+      "energy",
+      "solar"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-mudra-yojana",
+    "title": "Pradhan Mantri Mudra Yojana (PMMY)",
+    "state": "Central",
+    "category": "Small Business",
+    "eligibility": "Non-corporate, non-farm small/micro enterprises, shopkeepers, artisans, service providers, and aspiring entrepreneurs in India. Tarun Plus applies to prior Tarun borrowers with a clean repayment track record.",
+    "benefits": "Collateral-free business loans in four tiers: Shishu (up to Rs 50,000), Kishor (Rs 50,001–Rs 5 lakh), Tarun (Rs 5–10 lakh), and Tarun Plus (Rs 10–20 lakh for repeat eligible borrowers).",
+    "documents_required": [
+      "Aadhaar Card & PAN Card",
+      "Business address / registration proof (e.g., Udyam)",
+      "Bank account statements (last 6 months)",
+      "Business plan / machinery quotation (for higher tiers)",
+      "Passport-size photographs"
+    ],
+    "official_url": "https://financialservices.gov.in/",
+    "keywords": [
+      "mudra",
+      "pmmy",
+      "mudra loan",
+      "business loan",
+      "dukan loan",
+      "shishu kishor tarun",
+      "tarun plus",
+      "20 lakh loan",
+      "collateral free",
+      "small business",
+      "loan"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-vishwakarma",
+    "title": "PM Vishwakarma Yojana",
+    "state": "Central",
+    "category": "Small Business",
+    "eligibility": "Traditional artisans and craftspeople working with hands and tools in 18 notified trades (carpenter, blacksmith, tailor, barber, potter, cobbler, mason, etc.), aged 18+ and one member per family.",
+    "benefits": "PM Vishwakarma certificate and ID, basic/advanced skill training with Rs 500/day stipend, Rs 15,000 toolkit e-voucher, and collateral-free loans up to Rs 3 lakh (Rs 1 lakh + Rs 2 lakh) at 5% concessional interest.",
+    "documents_required": [
+      "Aadhaar Card (mobile-linked)",
+      "Ration Card / family details",
+      "Bank passbook",
+      "Trade verification by Gram Panchayat / ULB"
+    ],
+    "official_url": "https://pmvishwakarma.gov.in/",
+    "keywords": [
+      "pm vishwakarma",
+      "vishwakarma",
+      "karigar",
+      "artisan loan",
+      "toolkit 15000",
+      "3 lakh loan",
+      "darzi",
+      "nai",
+      "badhai",
+      "small business",
+      "training"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pm-svanidhi",
+    "title": "PM SVANidhi (Street Vendor Micro-Loan)",
+    "state": "Central",
+    "category": "Small Business",
+    "eligibility": "Urban street vendors, hawkers, and rehri-patri operators holding a Certificate of Vending / LoR issued by Urban Local Bodies (lending extended through March 31, 2030).",
+    "benefits": "Collateral-free progressive working capital loans: 1st tranche up to Rs 15,000, 2nd up to Rs 25,000, and 3rd up to Rs 50,000, with 7% interest subsidy, digital cashback rewards, and UPI-linked RuPay credit card eligibility after 2nd tranche repayment.",
+    "documents_required": [
+      "Aadhaar Card (linked to mobile)",
+      "Certificate of Vending / ID card / Letter of Recommendation (LoR)",
+      "Bank account passbook"
+    ],
+    "official_url": "https://pmsvanidhi.mohua.gov.in/",
+    "keywords": [
+      "pm svanidhi",
+      "svanidhi",
+      "street vendor loan",
+      "rehri patri",
+      "thela loan",
+      "hawker loan",
+      "15000",
+      "50000",
+      "working capital",
+      "small business",
+      "loan"
+    ],
+    "source_type": "seed"
+  },
+  {
+    "slug": "pmegp",
+    "title": "Prime Minister's Employment Generation Programme (PMEGP)",
+    "state": "Central",
+    "category": "Small Business",
+    "eligibility": "Individuals aged 18+ (minimum Class 8 pass for manufacturing projects above Rs 10 lakh or service projects above Rs 5 lakh), SHGs, and charitable trusts setting up new micro-enterprises.",
+    "benefits": "Credit-linked margin money subsidy of 15%–35% (higher for rural, women, SC/ST/OBC, minority, ex-servicemen) on new manufacturing units up to Rs 50 lakh and service units up to Rs 20 lakh.",
+    "documents_required": [
+      "Aadhaar Card & PAN Card",
+      "Detailed Project Report (DPR)",
+      "Educational qualification certificate (where required)",
+      "Caste / special category certificate",
+      "Rural area certificate (if applicable)"
+    ],
+    "official_url": "https://www.kviconline.gov.in/",
+    "keywords": [
+      "pmegp",
+      "kvic loan",
+      "business subsidy",
+      "udyog loan",
+      "factory loan",
+      "startup subsidy",
+      "35 percent subsidy",
+      "rozgar",
+      "small business",
+      "loan"
+    ],
+    "source_type": "seed"
+  }
+]

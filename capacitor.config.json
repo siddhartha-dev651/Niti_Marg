@@ -1,0 +1,18 @@
+{
+  "appId": "com.nitimarg.app",
+  "appName": "NitiMarg",
+  "webDir": "dist",
+  "server": { "androidScheme": "https", "cleartext": false },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "DARK" },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#0B1F3A", "overlaysWebView": false },
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#0B1F3A",
+      "androidSplashResourceName": "splash",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": false
+    }
+  }
+}

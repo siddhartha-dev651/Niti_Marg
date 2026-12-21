@@ -1,10 +1,11 @@
-// Netlify Functions v2. Only this function has access to the Gemini key.
-const MODEL = "gemini-2.5-flash";
+// Netlify Functions v2, also exposed via the Vercel Web Request adapter.
+import { citation } from "../../server/sources.js";
+const MODEL = "gemini-3.5-flash-lite";
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent";
 export const config = { path: '/api/ask-ai', rateLimit: { windowLimit: 12, windowSize: 60, aggregateBy: ["ip", "domain"] } };
 const langs = { en: "English", hi: "Hindi in Devanagari", hinglish: "natural Hindi mixed with English, Latin alphabet only" };
 const note = { en: "Check official notification.", hi: "आधिकारिक अधिसूचना देखें।", hinglish: "Official notification check karein." };
-const examSites = new Set(["nta.ac.in","www.nta.ac.in","ibps.in","www.ibps.in","sbi.co.in","www.sbi.co.in","bank.sbi","sbi.bank.in","www.sbi.bank.in","ibpsreg.ibps.in","jeeadv.ac.in","www.jeeadv.ac.in","gate2026.iitg.ac.in","www.icai.org","icai.org"]);
+
 const api = (status, payload) => Response.json(payload, {status, headers:{
   "Cache-Control":"no-store, private", "X-Content-Type-Options":"nosniff", "Referrer-Policy":"no-referrer"
 }});
@@ -17,33 +18,6 @@ const clean = (v,n=450) => {
   return v.replace(/(?:https?:\/\/|www\.)\S+|\b[\w.-]+\.(?:in|com|org|net|sbi)\b\S*/gi,"")
     .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>]/g," ").trim().slice(0,n);
 };
-function allowed(url, boards) {
-  try {
-    const u=new URL(url);
-    if(u.protocol!=="https:" || u.port || u.username || u.password || u.href.length>2048 ||
-       /(?:https?:|\/\/|\\)/i.test(decodeURIComponent(u.pathname+u.search))) return null;
-    const h=u.hostname;
-    if(!/^[a-z\d-]+(?:\.[a-z\d-]+)*\.(gov|nic)\.in$/.test(h) && !(boards && examSites.has(h))) return null;
-    return {url:u.href,host:h.replace(/^www\./,"")};
-  } catch {return null}
-}
-// Never fetch model-proposed URLs. Unwrap Google citations only on Google's fixed host,
-// without following redirects to a target or sending any cookies, image data or API key.
-async function citation(chunk,boards) {
-  let raw=chunk?.web?.uri;
-  const direct=allowed(raw,boards);
-  if(direct) return direct;
-  try {
-    const u=new URL(raw);
-    if(u.origin!=="https://vertexaisearch.cloud.google.com" || u.username || u.password ||
-       !u.pathname.startsWith("/grounding-api-redirect/") || u.href.length>8192) return null;
-    const r=await fetch(u,{redirect:"manual",signal:AbortSignal.timeout(3800)});
-    const target=r.headers.get("location");
-    await r.body?.cancel();
-    return r.status>=300 && r.status<400 ? allowed(target,boards) : null;
-  } catch {return null}
-}
-
 const str={type:"string"};
 const list=(items,maxItems)=>({type:"array",items,maxItems});
 const object=properties=>({type:"object",properties,required:Object.keys(properties)});
@@ -160,9 +134,20 @@ async function format(candidate,mode,lang){
   return api(200,result);
 }
 export default async function askAI(request) {
-  if(request.method!=="POST") return fail(405,"method");
   const origin=request.headers.get("origin");
+  if(["capacitor://localhost","http://localhost","https://localhost"].includes(origin)){
+    const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"POST, OPTIONS",
+      "Access-Control-Allow-Headers":"Content-Type","Vary":"Origin"};
+    if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
+    const response=await handleAI(request);
+    for(const [name,value] of Object.entries(headers))response.headers.set(name,value);
+    return response;
+  }
   if((origin && origin!==new URL(request.url).origin) || request.headers.get("sec-fetch-site")==="cross-site") return fail(403,"origin");
+  return handleAI(request);
+}
+async function handleAI(request) {
+  if(request.method!=="POST") return fail(405,"method");
   if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")||"")) return fail(415,"invalid");
   if(Number(request.headers.get("content-length"))>2900000) return fail(413,"large");
   let data;
@@ -184,7 +169,8 @@ export default async function askAI(request) {
   const key=process.env.GEMINI_API_KEY?.trim();
   if(!key) return fail(503,"unconfigured");
   const body={systemInstruction:{parts:[{text:instruction(mode,lang)}]},contents:[{role:"user",parts}],
-    tools:[{google_search:{}}],generationConfig:{maxOutputTokens:5500,responseMimeType:"application/json",responseJsonSchema:schemas[mode]}};
+    generationConfig:{maxOutputTokens:5500,responseMimeType:"application/json",responseJsonSchema:schemas[mode]}};
+  if(mode==="latest")body.tools=[{googleSearch:{}}];
   try{return await format(await generate(key,body),mode,lang)}
   catch(e){
     if(e.status===429) return fail(429,"busy");
