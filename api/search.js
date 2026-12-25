@@ -44,11 +44,15 @@ export default async function search(req, res) {
   }
   if (rows.length) {
     try {
+      const now = new Date().toISOString();
+      const payload = rows.map(row => ({ ...row, last_updated: now }));
       // Never let an external discovery overwrite a curated seed on slug conflict.
+      // Requires SUPABASE_SERVICE_ROLE_KEY so RLS does not block writes.
       const { error } = await database(true).from("schemes")
-        .upsert(rows, { onConflict: "slug", ignoreDuplicates: true });
+        .upsert(payload, { onConflict: "slug", ignoreDuplicates: true });
       if (error) throw error;
-    } catch {
+    } catch (err) {
+      console.error("Failed to save discovered schemes:", err?.message || err);
       result.warning = "save_failed";
     }
     result.schemes = [...schemes, ...rows];
