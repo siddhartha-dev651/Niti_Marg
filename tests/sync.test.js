@@ -110,7 +110,7 @@ test("syncUpdates fetches PIB Regid=3 RSS + 2 Tavily News queries in parallel, d
     if (parsed.hostname === "api.tavily.com") {
       const payload = JSON.parse(init.body);
       assert.equal(payload.topic, "news");
-      assert.equal(payload.days, 7);
+      assert.equal(payload.days, 5);
       if (payload.query.includes("Uttar Pradesh")) {
         return Response.json({
           results: [
@@ -317,6 +317,71 @@ test("live-updates endpoint filters, paginates, sets Cache-Control, and preserve
   assert.equal(legacyRes.headers.get("Cache-Control"), "no-store, no-cache, must-revalidate");
   assert.equal(legacyRes.body.updates.length, 2);
   assert.ok(typeof legacyRes.body.last_updated === "string");
+});
+
+test("live-updates auto-syncs when newest published_at is >6h old even if created_at is fresh and survives PIB timeout", async t => {
+  resetSyncState();
+  withEnv(t, {
+    SUPABASE_URL: "https://test.supabase.co",
+    SUPABASE_ANON_KEY: "anon-key",
+    SUPABASE_SERVICE_ROLE_KEY: "service-key",
+    SEARCH_API_KEY: "tavily-test-key",
+    HF_TOKEN: undefined,
+  });
+
+  const staleRow = {
+    id: "old-21",
+    title: "PM-KISAN 21 Dec announcement",
+    summary: "Older release.",
+    official_url: "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=2112&reg=1&lang=1",
+    source: "PIB",
+    published_at: "2026-12-21T10:00:00.000Z",
+    created_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+  };
+  const freshIso = new Date(Date.now() - 20 * 60_000).toISOString();
+  let dbRows = [staleRow];
+  let upserted = 0;
+
+  t.mock.method(globalThis, "fetch", async (url, init) => {
+    const parsed = new URL(url);
+    if (parsed.hostname.endsWith("pib.gov.in")) {
+      throw new Error("Simulated PIB RSS timeout");
+    }
+    if (parsed.hostname === "api.tavily.com") {
+      const payload = JSON.parse(init.body);
+      assert.equal(payload.topic, "news");
+      assert.equal(payload.days, 5);
+      if (payload.query.includes("Uttar Pradesh")) {
+        return Response.json({ results: [] });
+      }
+      return Response.json({
+        results: [{
+          title: "New Central Yojana Portal Launched Today",
+          url: "https://www.myscheme.gov.in/schemes/new-yojana-today",
+          content: "Official launch of a new government scheme portal for citizens.",
+          published_date: freshIso,
+        }],
+      });
+    }
+    if (parsed.hostname === "test.supabase.co") {
+      if (init?.method === "POST") {
+        const batch = JSON.parse(init.body);
+        upserted += batch.length;
+        dbRows = [...batch.map((r, i) => ({ id: "new-" + i, created_at: freshIso, ...r })), ...dbRows];
+        return new Response(null, { status: 201 });
+      }
+      return Response.json(dbRows);
+    }
+    throw new Error("Unexpected URL: " + url);
+  });
+
+  const res = mockRes();
+  await liveUpdatesHandler({ method: "GET", query: { category: "all" } }, res);
+  assert.equal(res.statusCode, 200);
+  assert.equal(upserted, 1);
+  assert.equal(res.body.items[0].title, "New Central Yojana Portal Launched Today");
+  assert.equal(res.body.items[0].publishedAt, freshIso);
+  assert.equal(res.body.items[1].id, "old-21");
 });
 
 test("sync endpoint requires POST and a configured matching bearer token", async t => {

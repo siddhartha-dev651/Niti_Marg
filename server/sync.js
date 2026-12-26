@@ -5,15 +5,21 @@ import { database } from "./db.js";
 import { cosineSimilarity, embedTexts, hasHfToken } from "./hf.js";
 
 export const PIB_RSS_URL = "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3";
+export const PIB_RSS_URLS = [
+  { name: "PIB", url: PIB_RSS_URL },
+  { name: "PIB Regional", url: "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=1&reg=1" },
+];
 export const SIMILARITY_DEDUP_THRESHOLD = 0.88;
 export const MAX_AGE_DAYS = 45;
 export const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
-export const STALE_AFTER_MS = 2 * 60 * 60 * 1000;
+export const STALE_AFTER_MS = 6 * 60 * 60 * 1000;
 export const SYNC_COOLDOWN_MS = 10 * 60 * 1000;
-export const LIVE_SYNC_TIMEOUT_MS = 7000;
+export const STALE_REFRESH_COOLDOWN_MS = 30 * 1000;
+export const LIVE_SYNC_TIMEOUT_MS = 12000;
+export const TAVILY_NEWS_DAYS = 5;
 
-const RETRY_BACKOFF_MS = 60 * 1000;
-const SOURCE_TIMEOUT_MS = 5000;
+const RETRY_BACKOFF_MS = 45 * 1000;
+const SOURCE_TIMEOUT_MS = 4500;
 const FUTURE_SKEW_MS = 24 * 60 * 60 * 1000;
 const MAX_REDIRECTS = 3;
 const MAX_RESPONSE_BYTES = 2_000_000;
@@ -150,7 +156,7 @@ const UP_REGEX = /\b(?:uttar pradesh|lucknow|prayagraj|varanasi|noida|kanpur|yog
 const DEADLINE_REGEX = /\b(?:last date|deadline|apply by|apply before|extended (?:till|until|to|by)|registration closes|closes on|closing date|window closes|final date|last day to apply|due date|cut[- ]?off date|portal closes|application ends|applications? close)\b/i;
 const CENTRAL_REGEX = /\b(?:central govt|central government|union cabinet|union government|government of india|govt of india|pradhan mantri|pm[- ]?(?:kisan|jay|ay|awas|fby|uy|sby|jjby|jdy|mvy|kvy|svanidhi|vishwakarma|surya ghar|sym|egp|ksy)|atal pension|ayushman bharat|sukanya samriddhi|kisan credit card|national scholarship|ministry of|centre launches|centre approves|cabinet approves|pan[- ]india|nationwide|across india)\b/i;
 
-const SCHEME_OR_DEADLINE = /\b(?:schemes?|yojana|yojna|scholarships?|chhatravritti|pensions?|subsid(?:y|ies)|anudan|grants?|welfare|kalyan|awas|aawas|bima|samman nidhi|instal+ments?|ration card|e-?shram|atal pension|ayushman|pradhan mantri|mukhyamantri|pm[- ]?(?:kisan|jay|ay|awas|fby|uy|sby|jjby|jdy|mvy|kvy|svanidhi|vishwakarma|surya ghar|sym|egp|ksy|my)|kisan credit card|kcc|mudra|ujjwala|sukanya|ladli|ladki|kanya sumangala|lakhpati didi|subhadra|mahatari|gruha lakshmi|last date|deadline|apply by|registration)\b/i;
+const SCHEME_OR_DEADLINE = /\b(?:schemes?|yojana|yojna|scholarships?|chhatravritti|pensions?|subsid(?:y|ies)|anudan|grants?|welfare|kalyan|awas|aawas|bima|samman nidhi|instal+ments?|ration card|e-?shram|atal pension|ayushman|pradhan mantri|mukhyamantri|pm[- ]?(?:kisan|jay|ay|awas|fby|uy|sby|jjby|jdy|mvy|kvy|svanidhi|vishwakarma|surya ghar|sym|egp|ksy|my)|kisan credit card|kcc|mudra|ujjwala|sukanya|ladli|ladki|kanya sumangala|lakhpati didi|subhadra|mahatari|gruha lakshmi|last date|deadline|apply by|registration|cabinet|notification|initiative|mission|abhiyan|portal|beneficiar\w*|programme|program|stipend|relief)\b/i;
 const UPDATE_VERB = /\b(?:eligib\w*|apply|applications?|registr\w*|enrol\w*|deadline|last date|beneficiar\w*|benefits?|instal+ments?|payments?|subsid(?:y|ies)|launch\w*|roll\w* out|extend\w*|expan\w*|announc\w*|revis\w*|increas\w*|grant\w*|payouts?|disburs\w*|approv\w*|open\w*)\b/i;
 
 const PUBLISHER_SUFFIX = /\s+(?:[-–—|])\s+(?:the\s+)?(?:hindu|indian express|new indian express|times of india|toi|economic times|et|hindustan times|ht|mint|livemint|business standard|business today|ndtv|news18|india today|india tv|moneycontrol|financial express|amar ujala|dainik jagran|jagran|live hindustan|dainik bhaskar|aaj tak|zee news|zee business|ani(?: news)?|pti(?: news)?|dd news|air news|pib|abp live|oneindia|cnbc[- ]?tv18|deccan herald|deccan chronicle|tribune(?: india)?|etv bharat|times now|navbharat times|google news|india\.com|firstpost|print|scroll|outlook india|telegraph india|states?man|pioneer|week|freepressjournal|dna india|republic world)\s*$/i;
@@ -523,14 +529,14 @@ function isDbStale(rows, staleAfterMs = STALE_AFTER_MS) {
   if (!Array.isArray(rows) || !rows.length) return true;
   const recent = filterRecentRows(rows, MAX_AGE_DAYS, { allowUndated: false });
   if (!recent.length) return true;
-  let newestActivity = 0;
+  let newestPublished = 0;
   for (const row of recent) {
-    const created = Date.parse(parseIsoTimestamp(row?.created_at) || "") || 0;
     const published = Date.parse(parseIsoTimestamp(row?.published_at) || "") || 0;
-    const activity = Math.max(created, published);
-    if (activity > newestActivity) newestActivity = activity;
+    if (published > newestPublished) newestPublished = published;
   }
-  return newestActivity === 0 || (Date.now() - newestActivity) > staleAfterMs;
+  // Check published_at specifically so an old release (e.g. 21 Dec 2026) with a newer created_at
+  // never tricks the endpoint into skipping a fresh sync.
+  return newestPublished === 0 || (Date.now() - newestPublished) > staleAfterMs;
 }
 
 function withTimeout(promise, timeoutMs) {
@@ -587,8 +593,16 @@ async function fetchPibText(url, timeoutMs) {
   throw new Error("Too many redirects");
 }
 
-async function fetchPibRss(timeoutMs) {
-  const xml = await fetchPibText(PIB_RSS_URL, timeoutMs);
+function extractDateFromText(text) {
+  if (typeof text !== "string" || !text) return null;
+  const match = /\b(\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+20\d{2})\b/i.exec(text)
+    || /\b((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2},?\s+20\d{2})\b/i.exec(text)
+    || /\b(20\d{2}-\d{2}-\d{2})\b/.exec(text);
+  return match ? parseIsoTimestamp(match[1]) : null;
+}
+
+async function fetchPibRss(timeoutMs, feedUrl = PIB_RSS_URL) {
+  const xml = await fetchPibText(feedUrl, timeoutMs);
   if (/<!DOCTYPE/i.test(xml)) throw new Error("Unexpected document type");
   const channel = parser.parse(xml, true)?.rss?.channel;
   if (!channel) throw new Error("Missing RSS channel");
@@ -602,7 +616,7 @@ async function fetchPibRss(timeoutMs) {
     if (!title || !SCHEME_OR_DEADLINE.test(topic)) continue;
     const detail = title.match(/^(.{8,120}?)(?:: |; | – | — )(.{20,})$/);
     if (!body && detail && SCHEME_OR_DEADLINE.test(detail[1])) [, title, body] = detail;
-    const published_at = parseIsoTimestamp(textOf(item?.pubDate));
+    const published_at = parseIsoTimestamp(textOf(item?.pubDate)) || extractDateFromText(body);
     rows.push({
       title: title.slice(0, 320),
       summary: summarize(body, title),
@@ -614,7 +628,7 @@ async function fetchPibRss(timeoutMs) {
   return rows;
 }
 
-async function fetchTavilyNews(query, timeoutMs) {
+async function fetchTavilyNews(query, timeoutMs, days = TAVILY_NEWS_DAYS) {
   const apiKey = getTavilyKey();
   if (!apiKey) return [];
   const response = await fetch("https://api.tavily.com/search", {
@@ -626,7 +640,7 @@ async function fetchTavilyNews(query, timeoutMs) {
     body: JSON.stringify({
       query,
       topic: "news",
-      days: 7,
+      days,
       max_results: 10,
       search_depth: "basic",
       include_answer: false,
@@ -649,7 +663,9 @@ async function fetchTavilyNews(query, timeoutMs) {
     const title = stripPublisherSuffix(clean(textOf(hit?.title)), source);
     const body = clean(textOf(hit?.content)).replace(/^[-–—:|\s]+|[-–—:|\s]+$/g, "");
     if (!title || !SCHEME_OR_DEADLINE.test(title + " " + body)) continue;
-    const published_at = parseIsoTimestamp(textOf(hit?.published_date) || textOf(hit?.date));
+    const published_at = parseIsoTimestamp(textOf(hit?.published_date) || textOf(hit?.date))
+      || extractDateFromText(body)
+      || extractDateFromText(title);
     rows.push({
       title: title.slice(0, 320),
       summary: summarize(body, title),
@@ -682,28 +698,32 @@ export async function syncUpdates(db, options = {}) {
     timeoutMs = 25000,
     sourceTimeoutMs = SOURCE_TIMEOUT_MS,
     enrichLimit = 8,
+    includeRows = false,
   } = options;
   const deadline = Date.now() + timeoutMs;
   const year = new Date().getUTCFullYear();
-  const perSourceMs = Math.max(200, Math.min(sourceTimeoutMs, deadline - Date.now() - 1200));
+  const perSourceMs = Math.max(200, Math.min(sourceTimeoutMs, deadline - Date.now() - 2000));
 
-  const tasks = [
-    { name: "PIB", run: fetchPibRss(perSourceMs) },
-  ];
+  const tasks = PIB_RSS_URLS.map(feed => ({
+    name: feed.name,
+    run: fetchPibRss(perSourceMs, feed.url),
+  }));
   if (getTavilyKey()) {
     tasks.push(
       {
-        name: "Tavily Central",
+        name: "Tavily Central Official",
         run: fetchTavilyNews(
-          `India central government scheme yojana launch ${year} deadline last date apply PIB`,
-          perSourceMs
+          `site:pib.gov.in OR site:myscheme.gov.in OR "PIB" India central government scheme yojana launch ${year} deadline apply`,
+          perSourceMs,
+          TAVILY_NEWS_DAYS
         ),
       },
       {
-        name: "Tavily UP & State",
+        name: "Tavily UP & State Schemes",
         run: fetchTavilyNews(
-          `Uttar Pradesh UP state government scheme yojana launch ${year} apply benefit`,
-          perSourceMs
+          `Uttar Pradesh UP government scheme yojana launch ${year} official apply benefit deadline`,
+          perSourceMs,
+          TAVILY_NEWS_DAYS
         ),
       }
     );
@@ -730,12 +750,13 @@ export async function syncUpdates(db, options = {}) {
   const preFiltered = candidates.filter(row => !row.published_at || isFreshEnough(row.published_at, null, MAX_AGE_DAYS));
   const deduped = dedupeRows(preFiltered);
 
-  // Time-budgeted enrichment for PIB items missing published_at.
+  // Time-budgeted enrichment for PIB items missing published_at. Always reserve >= 3s
+  // so a slow PIB iframe page never prevents fresh Tavily releases from being saved.
   const pendingPib = deduped.filter(r => r.source === "PIB" && !r.published_at).slice(0, enrichLimit);
   for (let i = 0; i < pendingPib.length; i += 4) {
-    const remaining = deadline - Date.now() - 1000;
+    const remaining = deadline - Date.now() - 3000;
     if (remaining < 700) break;
-    const perPageMs = Math.min(2500, remaining);
+    const perPageMs = Math.min(2000, remaining);
     await Promise.allSettled(pendingPib.slice(i, i + 4).map(row => enrichPibRelease(row, perPageMs)));
   }
 
@@ -784,9 +805,9 @@ export async function syncUpdates(db, options = {}) {
   });
 
   // Pass 2: Embedding cosine similarity (> 0.88) deduplication when HF_TOKEN is configured
-  // and time budget allows. Runs in a single batched HF request covering candidates + recent DB rows.
-  const embedBudgetMs = Math.min(3500, deadline - Date.now() - 1200);
-  if (hasHfToken() && rowsToWrite.length > 0 && embedBudgetMs >= 1000) {
+  // and plenty of time budget remains for the Supabase upsert.
+  const embedBudgetMs = Math.min(2500, deadline - Date.now() - 2000);
+  if (hasHfToken() && rowsToWrite.length > 0 && embedBudgetMs >= 1200) {
     try {
       const toEmbedText = row => {
         const title = String(row?.title || "").trim();
@@ -857,34 +878,49 @@ export async function syncUpdates(db, options = {}) {
 
   lastSyncSuccessAt = Date.now();
   lastSyncFailed = false;
-  return { processed: rowsToWrite.length, failedFeeds };
+  const output = { processed: rowsToWrite.length, failedFeeds };
+  if (includeRows) output.rows = sortByNewest(rowsToWrite);
+  return output;
 }
 
 export async function ensureFreshUpdates(currentRows, options = {}) {
   const {
     forceRefresh = false,
     timeoutMs = LIVE_SYNC_TIMEOUT_MS,
+    staleAfterMs = STALE_AFTER_MS,
     dbFactory = () => database(true),
     syncFn = syncUpdates,
   } = options;
 
   if (inFlightSync) {
     try {
-      await withTimeout(inFlightSync, timeoutMs);
-      return { synced: true, refreshed: true, reason: "coalesced" };
+      const result = await withTimeout(inFlightSync, timeoutMs);
+      return {
+        synced: true,
+        refreshed: (result?.processed || 0) > 0,
+        reason: "coalesced",
+        freshRows: Array.isArray(result?.rows) ? result.rows : [],
+        result,
+      };
     } catch {
-      return { synced: false, refreshed: false, reason: "timeout" };
+      return { synced: false, refreshed: false, reason: "timeout", freshRows: [] };
     }
   }
 
   const now = Date.now();
-  const cooldownMs = lastSyncFailed ? RETRY_BACKOFF_MS : SYNC_COOLDOWN_MS;
+  const stale = isDbStale(currentRows, staleAfterMs);
+  // Protect Tavily credits with a 10m cooldown when the DB is fresh,
+  // but allow faster recovery (30s anti-spam) if the DB is still stuck on old dates (> 6h)
+  // or a previous sync failed.
+  const cooldownMs = lastSyncFailed
+    ? RETRY_BACKOFF_MS
+    : (stale && forceRefresh ? STALE_REFRESH_COOLDOWN_MS : SYNC_COOLDOWN_MS);
   if (lastSyncAttemptAt > 0 && (now - lastSyncAttemptAt) < cooldownMs) {
-    return { synced: false, refreshed: false, reason: "cooldown" };
+    return { synced: false, refreshed: false, reason: "cooldown", freshRows: [] };
   }
 
-  if (!forceRefresh && !isDbStale(currentRows, STALE_AFTER_MS)) {
-    return { synced: false, refreshed: false, reason: "fresh" };
+  if (!forceRefresh && !stale) {
+    return { synced: false, refreshed: false, reason: "fresh", freshRows: [] };
   }
 
   lastSyncAttemptAt = now;
@@ -894,6 +930,7 @@ export async function ensureFreshUpdates(currentRows, options = {}) {
       timeoutMs,
       sourceTimeoutMs: SOURCE_TIMEOUT_MS,
       enrichLimit: 8,
+      includeRows: true,
     });
   })();
   inFlightSync = run;
@@ -916,6 +953,7 @@ export async function ensureFreshUpdates(currentRows, options = {}) {
       synced: true,
       refreshed: (result?.processed || 0) > 0,
       reason: "synced",
+      freshRows: Array.isArray(result?.rows) ? result.rows : [],
       result,
     };
   } catch (err) {
@@ -923,6 +961,6 @@ export async function ensureFreshUpdates(currentRows, options = {}) {
     if (reason === "timeout") {
       console.warn(`On-demand live sync exceeded ${timeoutMs}ms safety timeout; serving stored rows.`);
     }
-    return { synced: false, refreshed: false, reason };
+    return { synced: false, refreshed: false, reason, freshRows: [] };
   }
 }

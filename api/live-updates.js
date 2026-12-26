@@ -3,6 +3,7 @@ import { publicGet } from "../server/http.js";
 import {
   LIVE_SYNC_TIMEOUT_MS,
   MAX_AGE_DAYS,
+  STALE_AFTER_MS,
   ensureFreshUpdates,
   filterRecentRows,
   getLastSyncedAt,
@@ -20,6 +21,18 @@ function parseBoundedInt(raw, fallback, min, max) {
   const value = Number.parseInt(text, 10);
   if (!Number.isFinite(value)) return fallback;
   return Math.min(max, Math.max(min, value));
+}
+
+function mergeByUrl(primaryRows, fallbackRows) {
+  const seen = new Set();
+  const merged = [];
+  for (const row of [...primaryRows, ...fallbackRows]) {
+    const key = String(row?.official_url || "").trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(row);
+  }
+  return merged;
 }
 
 async function readStoredUpdates(limit = 150) {
@@ -50,12 +63,16 @@ export default async function liveUpdates(req, res) {
     const syncState = await ensureFreshUpdates(rows, {
       forceRefresh: bypassCache,
       timeoutMs: LIVE_SYNC_TIMEOUT_MS,
+      staleAfterMs: STALE_AFTER_MS,
     });
     if (syncState.refreshed) {
       try {
         rows = await readStoredUpdates(150);
       } catch (err) {
-        console.warn("Post-sync read failed; serving previous rows:", err?.message || err);
+        console.warn("Post-sync read failed; serving merged rows:", err?.message || err);
+      }
+      if (syncState.freshRows?.length) {
+        rows = mergeByUrl(rows, syncState.freshRows);
       }
     }
 
