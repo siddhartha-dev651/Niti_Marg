@@ -64,6 +64,7 @@ export async function executeSearch(rawParams = {}) {
     }
     rows = await discover(filters, schemes);
   } catch (error) {
+    console.warn("Live scheme discovery failed:", error?.message || error);
     return { status: 200, body: { ...result, warning: error.status === 429 ? "busy" : "unavailable" } };
   }
   if (rows.length) {
