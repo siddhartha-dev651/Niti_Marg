@@ -1,46 +1,70 @@
 import { database } from "../server/db.js";
-import { lookup, terms } from "../server/catalog.js";
+import { lookup, mergeSchemes, semanticLookup, terms } from "../server/catalog.js";
 import { provider, discover, groundedAnswer } from "../server/discovery.js";
+import { embedText, hasHfToken } from "../server/hf.js";
 import { publicGet } from "../server/http.js";
 
 const invalidFilter = /[^\p{L}\p{M}\p{N} &/().'-]/u;
 const privateQuery = /(?:^|\D)(?:\d[ -]?){10,16}(?!\d)|\b[A-Z]{5}\d{4}[A-Z]\b|(?:otp|pin|password)\s*[:=-]?\s*\d{4,}/i;
 
-export default async function search(req, res) {
-  if (!publicGet(req, res)) return;
-  const { q = "", state = "", category = "", phase = "" } = req.query;
+export async function executeSearch(rawParams = {}) {
+  const { q = "", state = "", category = "", phase = "" } = rawParams;
   if (![q, state, category, phase].every(value => typeof value === "string") ||
       q.length > 160 || (q.trim() && !terms(q).length) || (phase && phase !== "instant") ||
       [state, category].some(value => value.length > 60 || invalidFilter.test(value)) ||
       privateQuery.test([q, state, category].join(" "))) {
-    return res.status(400).json({ error: "invalid_query" });
+    return { status: 400, body: { error: "invalid_query" } };
   }
 
   const filters = { q: q.trim(), state: state.trim(), category: category.trim() };
+  const db = database();
   let schemes;
   try {
-    schemes = await lookup(database(), filters);
+    schemes = await lookup(db, filters);
   } catch {
-    return res.status(503).json({ error: "directory_unavailable" });
+    return { status: 503, body: { error: "directory_unavailable" } };
+  }
+
+  // Before falling back to Tavily, run Hindi/Hinglish semantic search via HF embeddings
+  // + Supabase pgvector match_schemes RPC when keyword matches are scarce.
+  if (filters.q && schemes.length < 2 && hasHfToken()) {
+    try {
+      const embedding = await embedText(filters.q, {
+        kind: "query",
+        timeoutMs: phase === "instant" ? 4000 : 5000,
+      });
+      if (embedding) {
+        const semanticMatches = await semanticLookup(db, filters, embedding, {
+          threshold: 0.76,
+          limit: 10,
+        });
+        if (semanticMatches.length) {
+          schemes = mergeSchemes(schemes, semanticMatches);
+        }
+      }
+    } catch (err) {
+      // Non-fatal: continue with keyword hits and normal fallback if HF is cold or unavailable.
+      console.warn("Semantic search skipped:", err?.message || err);
+    }
   }
 
   // The browser can show local results before it requests the slower live phase.
   // Always recheck the threshold server-side, including on direct API calls.
   const result = { schemes, needsLive: false, discovered: 0 };
-  if (!filters.q || schemes.length >= 2) return res.status(200).json(result);
+  if (!filters.q || schemes.length >= 2) return { status: 200, body: result };
   const engine = provider();
-  if (!engine) return res.status(200).json({ ...result, warning: "unavailable" });
-  if (phase === "instant") return res.status(200).json({ ...result, needsLive: true });
+  if (!engine) return { status: 200, body: { ...result, warning: "unavailable" } };
+  if (phase === "instant") return { status: 200, body: { ...result, needsLive: true } };
 
   let rows;
   try {
     if (engine === "gemini") {
       const answer = await groundedAnswer(filters);
-      return res.status(200).json({ ...result, answer });
+      return { status: 200, body: { ...result, answer } };
     }
     rows = await discover(filters, schemes);
   } catch (error) {
-    return res.status(200).json({ ...result, warning: error.status === 429 ? "busy" : "unavailable" });
+    return { status: 200, body: { ...result, warning: error.status === 429 ? "busy" : "unavailable" } };
   }
   if (rows.length) {
     try {
@@ -58,5 +82,11 @@ export default async function search(req, res) {
     result.schemes = [...schemes, ...rows];
     result.discovered = rows.length;
   }
-  return res.status(200).json(result);
+  return { status: 200, body: result };
+}
+
+export default async function search(req, res) {
+  if (!publicGet(req, res)) return;
+  const { status, body } = await executeSearch(req.query);
+  return res.status(status).json(body);
 }

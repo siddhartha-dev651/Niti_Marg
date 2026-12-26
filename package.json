@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "node --check app.js && node --check netlify/functions/ask-ai.js && node --check server/sync.js && node --check api/search.js && node --check api/updates.js && node --check api/releases.js && node --check api/live-updates.js && node --check api/sync-updates.js && node --check api/cron/update-releases.js",
+    "check": "node --check app.js && node --check netlify/functions/ask-ai.js && node --check server/hf.js && node --check server/sync.js && node --check server/catalog.js && node --check api/search.js && node --check api/voice-search.js && node --check api/updates.js && node --check api/releases.js && node --check api/live-updates.js && node --check api/sync-updates.js && node --check api/cron/update-releases.js",
     "build": "npm run check && node scripts/build.js",
     "test": "node --test",
     "android:sync": "npm run build && cap sync android",

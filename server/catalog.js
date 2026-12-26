@@ -1,3 +1,5 @@
+import { toPgVector } from "./hf.js";
+
 const fields = "id,slug,title,state,category,eligibility,benefits,documents_required,official_url,keywords,source_type,last_updated";
 const words = value => value.normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) || [];
 const filler = new Set(["scheme","schemes","yojana","yojna","government","govt","for","the","and","in","of","a","to","के","की","योजना"]);
@@ -76,4 +78,33 @@ export async function lookup(db, { q, state, category }) {
   }
   return [...found.values()]
     .sort((a, b) => b.rank - a.rank).slice(0, 40).map(hit => hit.row);
+}
+
+export async function semanticLookup(db, { state, category }, embedding, { threshold = 0.76, limit = 10 } = {}) {
+  const vectorLiteral = toPgVector(embedding);
+  if (!vectorLiteral || typeof db?.rpc !== "function") return [];
+  const { data, error } = await db.rpc("match_schemes", {
+    query_embedding: vectorLiteral,
+    match_threshold: threshold,
+    match_count: limit,
+    filter_state: state || null,
+    filter_category: category || null,
+  });
+  if (error) {
+    console.warn("match_schemes RPC unavailable:", error.message || error);
+    return [];
+  }
+  if (!Array.isArray(data)) return [];
+  return data.map(({ similarity, ...row }) => row);
+}
+
+export function mergeSchemes(keywordRows, semanticRows, max = 40) {
+  const merged = new Map();
+  for (const row of keywordRows || []) {
+    if (row?.slug && !merged.has(row.slug)) merged.set(row.slug, row);
+  }
+  for (const row of semanticRows || []) {
+    if (row?.slug && !merged.has(row.slug)) merged.set(row.slug, row);
+  }
+  return [...merged.values()].slice(0, max);
 }

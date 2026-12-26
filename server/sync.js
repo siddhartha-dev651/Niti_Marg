@@ -2,8 +2,10 @@ import { createHash } from "node:crypto";
 import { XMLParser } from "fast-xml-parser";
 import { decode } from "he";
 import { database } from "./db.js";
+import { cosineSimilarity, embedTexts, hasHfToken } from "./hf.js";
 
 export const PIB_RSS_URL = "https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3";
+export const SIMILARITY_DEDUP_THRESHOLD = 0.88;
 export const MAX_AGE_DAYS = 45;
 export const MAX_AGE_MS = MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
 export const STALE_AFTER_MS = 2 * 60 * 60 * 1000;
@@ -392,17 +394,24 @@ function normalizeDedupTitle(title) {
   return cleaned.length >= 20 ? cleaned : "";
 }
 
-function preferRow(a, b) {
+function compareRows(a, b) {
   const aOfficial = isOfficialHost(parseUrlHost(a.official_url));
   const bOfficial = isOfficialHost(parseUrlHost(b.official_url));
-  if (aOfficial !== bOfficial) return aOfficial;
+  if (aOfficial !== bOfficial) return aOfficial ? -1 : 1;
   const aHasDate = Boolean(a.published_at);
   const bHasDate = Boolean(b.published_at);
-  if (aHasDate !== bHasDate) return aHasDate;
+  if (aHasDate !== bHasDate) return aHasDate ? -1 : 1;
   if (a.published_at && b.published_at && a.published_at !== b.published_at) {
-    return Date.parse(a.published_at) > Date.parse(b.published_at);
+    return Date.parse(b.published_at) - Date.parse(a.published_at);
   }
-  return (a.summary?.length || 0) >= (b.summary?.length || 0);
+  const aLen = a.summary?.length || 0;
+  const bLen = b.summary?.length || 0;
+  if (aLen !== bLen) return bLen - aLen;
+  return 0;
+}
+
+function preferRow(a, b) {
+  return compareRows(a, b) <= 0;
 }
 
 function dedupeRows(candidates) {
@@ -735,40 +744,100 @@ export async function syncUpdates(db, options = {}) {
     deduped.filter(row => !row.published_at || isFreshEnough(row.published_at, null, MAX_AGE_DAYS))
   );
 
-  // Avoid cross-sync duplicate news stories across different URLs when the headline already exists.
-  let rowsToWrite = freshRows;
+  // Fetch recent stored rows for cross-sync title + embedding similarity deduplication.
+  let existingRows = [];
   try {
     const table = db.from("scheme_updates");
     if (typeof table.select === "function") {
       const existingQuery = await table
-        .select("official_url,title,published_at")
+        .select("official_url,title,summary,published_at")
         .order("published_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
         .limit(120);
       if (!existingQuery?.error && Array.isArray(existingQuery?.data)) {
-        const existingByTitle = new Map();
-        for (const existing of existingQuery.data) {
-          const titleKey = normalizeDedupTitle(existing?.title);
-          if (!titleKey) continue;
-          const prev = existingByTitle.get(titleKey);
-          const isOfficial = isOfficialHost(parseUrlHost(existing?.official_url));
-          if (!prev || (!prev.isOfficial && isOfficial)) {
-            existingByTitle.set(titleKey, { official_url: existing.official_url, isOfficial });
-          }
-        }
-        rowsToWrite = freshRows.filter(row => {
-          const titleKey = normalizeDedupTitle(row.title);
-          if (!titleKey) return true;
-          const existing = existingByTitle.get(titleKey);
-          if (!existing) return true;
-          if (normalizeDedupUrl(existing.official_url) === normalizeDedupUrl(row.official_url)) return true;
-          // Always allow an official source to be stored even if news already covered the headline.
-          return isOfficialHost(parseUrlHost(row.official_url)) && !existing.isOfficial;
-        });
+        existingRows = existingQuery.data;
       }
     }
   } catch {
     // Non-fatal: proceed with in-batch deduplicated upsert.
+  }
+
+  const existingByTitle = new Map();
+  for (const existing of existingRows) {
+    const titleKey = normalizeDedupTitle(existing?.title);
+    if (!titleKey) continue;
+    const prev = existingByTitle.get(titleKey);
+    const isOfficial = isOfficialHost(parseUrlHost(existing?.official_url));
+    if (!prev || (!prev.isOfficial && isOfficial)) {
+      existingByTitle.set(titleKey, { official_url: existing.official_url, isOfficial });
+    }
+  }
+
+  let rowsToWrite = freshRows.filter(row => {
+    const titleKey = normalizeDedupTitle(row.title);
+    if (!titleKey) return true;
+    const existing = existingByTitle.get(titleKey);
+    if (!existing) return true;
+    if (normalizeDedupUrl(existing.official_url) === normalizeDedupUrl(row.official_url)) return true;
+    // Always allow an official source to be stored even if news already covered the headline.
+    return isOfficialHost(parseUrlHost(row.official_url)) && !existing.isOfficial;
+  });
+
+  // Pass 2: Embedding cosine similarity (> 0.88) deduplication when HF_TOKEN is configured
+  // and time budget allows. Runs in a single batched HF request covering candidates + recent DB rows.
+  const embedBudgetMs = Math.min(3500, deadline - Date.now() - 1200);
+  if (hasHfToken() && rowsToWrite.length > 0 && embedBudgetMs >= 1000) {
+    try {
+      const toEmbedText = row => {
+        const title = String(row?.title || "").trim();
+        const summary = String(row?.summary || "").trim();
+        return summary && summary !== title ? `${title}. ${summary.slice(0, 180)}` : title;
+      };
+      const recentExisting = existingRows.slice(0, 40);
+      const allTexts = [
+        ...rowsToWrite.map(toEmbedText),
+        ...recentExisting.map(toEmbedText),
+      ];
+      const vectors = await embedTexts(allTexts, { kind: "passage", timeoutMs: embedBudgetMs });
+      if (vectors.length === allTexts.length) {
+        const candidateVecs = vectors.slice(0, rowsToWrite.length);
+        const existingVecs = vectors.slice(rowsToWrite.length);
+
+        // Process strongest rows first (official > dated > newer > richer summary).
+        const ranked = rowsToWrite
+          .map((row, idx) => ({
+            row,
+            vec: candidateVecs[idx],
+            isOfficial: isOfficialHost(parseUrlHost(row.official_url)),
+            urlKey: normalizeDedupUrl(row.official_url),
+          }))
+          .sort((a, b) => compareRows(a.row, b.row));
+
+        const semanticKept = [];
+        for (const item of ranked) {
+          // 1) Intra-batch cosine duplicate check (> 0.88).
+          const dupInBatch = semanticKept.some(prev => cosineSimilarity(item.vec, prev.vec) > SIMILARITY_DEDUP_THRESHOLD);
+          if (dupInBatch) continue;
+
+          // 2) Cross-sync cosine duplicate check against recent Supabase rows (> 0.88).
+          let dupInDb = false;
+          for (let j = 0; j < recentExisting.length; j++) {
+            const existing = recentExisting[j];
+            if (normalizeDedupUrl(existing?.official_url) === item.urlKey) continue;
+            const existingOfficial = isOfficialHost(parseUrlHost(existing?.official_url));
+            if (item.isOfficial && !existingOfficial) continue;
+            if (cosineSimilarity(item.vec, existingVecs[j]) > SIMILARITY_DEDUP_THRESHOLD) {
+              dupInDb = true;
+              break;
+            }
+          }
+          if (!dupInDb) semanticKept.push(item);
+        }
+        rowsToWrite = semanticKept.map(entry => entry.row);
+      }
+    } catch (err) {
+      console.warn("Embedding dedup skipped:", err?.message || err);
+    }
   }
 
   // A transient release-page failure must not erase a previously extracted date or summary.
