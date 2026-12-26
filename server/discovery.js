@@ -91,7 +91,7 @@ async function officialSources({ q, state, category }) {
     { Authorization: "Bearer " + process.env.SEARCH_API_KEY.trim() },
     {
       query: [q, state === "others" ? "state" : state, category, "India government scheme eligibility benefits"].filter(Boolean).join(" "),
-      include_domains: domains, include_domains_mode: "restrict",
+      include_domains: domains,
       max_results: 6, search_depth: "advanced", include_answer: false,
     }, 7500);
   if (!Array.isArray(result.results)) throw new Error("Missing search results");
